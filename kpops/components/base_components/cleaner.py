@@ -8,7 +8,6 @@ from kpops.component_handlers.helm.utils import (
 )
 from kpops.components.base_components.helm_app import HelmApp, HelmAppValues
 from kpops.components.base_components.section import Section
-from kpops.config import get_config
 
 
 class Cleaner[V: HelmAppValues = HelmAppValues](HelmApp[V], ABC):
@@ -34,14 +33,8 @@ class Cleaner[V: HelmAppValues = HelmAppValues](HelmApp[V], ABC):
     @property
     @override
     def helm_flags(self) -> HelmFlags:
-        effective_timeout = (
-            self.timeout or get_config().helm_config.timeout or HelmFlags().timeout
-        )
         return HelmFlags(
-            create_namespace=get_config().create_namespace,
-            version=self.version,
-            force=get_config().helm_config.force_replace,
+            **self._common_helm_flags,
             wait=True,
             wait_for_jobs=True,
-            timeout=effective_timeout,
         )

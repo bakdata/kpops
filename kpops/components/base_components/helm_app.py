@@ -76,6 +76,8 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     :param version: Helm chart version, defaults to None
     :param values: Helm app values
     :param timeout: Timeout for Helm operations to finish
+    :param server_side: Helm flag --server-side (Helm 4 only), overrides the global Helm config
+    :param force_conflicts: Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config
     """
 
     repo_config: Annotated[SkipGenerate[HelmRepoConfig | None], Section.ARTIFACT] = None
@@ -84,6 +86,8 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     )
     version: Annotated[str | None, Section.ARTIFACT] = None
     timeout: Annotated[str | None, Section.ARTIFACT] = None
+    server_side: Annotated[bool | None, Section.ARTIFACT] = None
+    force_conflicts: Annotated[bool | None, Section.ARTIFACT] = None
     values: V
 
     @property
@@ -134,20 +138,33 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
         raise NotImplementedError(msg)
 
     @property
-    def helm_flags(self) -> HelmFlags:
-        """Return shared flags for Helm commands."""
+    def _common_helm_flags(self) -> dict[str, Any]:
+        """Helm flags resolved from component config, falling back to global config."""
+        helm_config = get_config().helm_config
         repo_config = self.helm_repo_config
         auth_flags = repo_config.repo_auth_flags.model_dump() if repo_config else {}
-        effective_timeout = (
-            self.timeout or get_config().helm_config.timeout or HelmFlags().timeout
-        )
-        return HelmFlags(
+        return {
             **auth_flags,
-            version=self.version,
-            create_namespace=get_config().create_namespace,
-            force=get_config().helm_config.force_replace,
-            timeout=effective_timeout,
-        )
+            "version": self.version,
+            "create_namespace": get_config().create_namespace,
+            "force": helm_config.force_replace,
+            "timeout": self.timeout or helm_config.timeout or HelmFlags().timeout,
+            "server_side": (
+                self.server_side
+                if self.server_side is not None
+                else helm_config.server_side
+            ),
+            "force_conflicts": (
+                self.force_conflicts
+                if self.force_conflicts is not None
+                else helm_config.force_conflicts
+            ),
+        }
+
+    @property
+    def helm_flags(self) -> HelmFlags:
+        """Return shared flags for Helm commands."""
+        return HelmFlags(**self._common_helm_flags)
 
     @property
     def template_flags(self) -> HelmTemplateFlags:

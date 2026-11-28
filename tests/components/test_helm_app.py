@@ -233,6 +233,57 @@ class TestHelmApp:
         finally:
             set_config(original_config)
 
+    @pytest.mark.parametrize(
+        (
+            "local_server_side",
+            "global_server_side",
+            "local_force_conflicts",
+            "global_force_conflicts",
+            "expected_server_side",
+            "expected_force_conflicts",
+        ),
+        [
+            pytest.param(None, None, None, False, None, False, id="defaults"),
+            pytest.param(None, True, None, True, True, True, id="global config"),
+            pytest.param(
+                False, True, False, True, False, False, id="local overrides global"
+            ),
+            pytest.param(True, None, True, False, True, True, id="local only"),
+        ],
+    )
+    def test_should_apply_server_side_precedence(
+        self,
+        local_server_side: bool | None,
+        global_server_side: bool | None,
+        local_force_conflicts: bool | None,
+        global_force_conflicts: bool,
+        expected_server_side: bool | None,
+        expected_force_conflicts: bool,
+        app_values: HelmAppValues,
+    ) -> None:
+        original_config = get_config()
+        set_config(
+            KpopsConfig(
+                kafka_brokers="broker:9092",
+                helm_config=HelmConfig(
+                    server_side=global_server_side,
+                    force_conflicts=global_force_conflicts,
+                ),
+            )
+        )
+        try:
+            helm_app = HelmApp(
+                name="test-helm-app",
+                values=app_values,
+                namespace="test-namespace",
+                server_side=local_server_side,
+                force_conflicts=local_force_conflicts,
+            )
+            assert helm_app.deploy_flags.server_side == expected_server_side
+            assert helm_app.deploy_flags.force_conflicts == expected_force_conflicts
+        finally:
+            set_config(original_config)
+
     async def test_should_call_helm_uninstall_when_destroying_helm_app(
         self,
         helm_app: HelmApp,

@@ -1,10 +1,12 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar, override
+from typing import ClassVar, Self, override
 
-from pydantic import ConfigDict, Field
+import structlog
+from pydantic import ConfigDict, Field, model_validator
 
+from kpops.component_handlers.helm import HELM
 from kpops.component_handlers.helm.exception import ParseError
 from kpops.manifests.kubernetes import KubernetesManifest
 from kpops.utils.pydantic import (
@@ -12,6 +14,8 @@ from kpops.utils.pydantic import (
     SerializeAsOptional,
     SerializeAsOptionalModel,
 )
+
+log = structlog.get_logger(HELM)
 
 KeyPath = tuple[str, ...]
 
@@ -84,6 +88,8 @@ class HelmConfig(DescConfigModel):
     :param api_version: Kubernetes API version used for `Capabilities.APIVersions`
     :param timeout: Helm flag --timeout. Duration to wait for any individual Kubernetes operation
     :param force_replace: Helm flag --force-replace. Forces resource updates by replacement
+    :param server_side: Helm flag --server-side (Helm 4 only). Use server-side apply. If unset, Helm decides automatically
+    :param force_conflicts: Helm flag --force-conflicts (Helm 4 only). Force server-side apply changes against conflicts
     """
 
     context: str | None = Field(default=None, examples=["dev-storage"])
@@ -91,6 +97,8 @@ class HelmConfig(DescConfigModel):
     api_version: str | None = Field(default=None, title="API version")
     timeout: str | None = Field(default=None, title="Helm flag --timeout")
     force_replace: bool = Field(default=False, title="Force Upgrade")
+    server_side: bool | None = Field(default=None, title="Helm flag --server-side")
+    force_conflicts: bool = Field(default=False, title="Helm flag --force-conflicts")
 
 
 class HelmFlags(RepoAuthFlags):
@@ -101,10 +109,22 @@ class HelmFlags(RepoAuthFlags):
     timeout: str | None = "5m0s"
     wait: bool = True
     wait_for_jobs: bool = False
+    server_side: bool | None = None
+    force_conflicts: bool = False
 
     model_config: ClassVar[ConfigDict] = ConfigDict(
         extra="allow",
     )
+
+    @model_validator(mode="after")
+    def validate_force_conflicts(self) -> Self:
+        if self.force_conflicts and self.force:
+            msg = "Helm flags --force-conflicts and --force-replace are mutually exclusive."
+            raise ValueError(msg)
+        if self.force_conflicts and self.server_side is False:
+            msg = "Helm flag --force-conflicts requires server-side apply, but --server-side=false is set."
+            raise ValueError(msg)
+        return self
 
     @override
     def to_command(self, helm_version: Version) -> list[str]:
@@ -134,7 +154,21 @@ class HelmFlags(RepoAuthFlags):
         return command
 
 
-class HelmUpgradeInstallFlags(HelmFlags): ...
+class HelmUpgradeInstallFlags(HelmFlags):
+    @override
+    def to_command(self, helm_version: Version) -> list[str]:
+        command = super().to_command(helm_version)
+        if helm_version.major < 4:
+            if self.server_side is not None or self.force_conflicts:
+                log.warning(
+                    "Helm flags --server-side and --force-conflicts require Helm 4. Ignoring them."
+                )
+            return command
+        if self.server_side is not None:
+            command.append(f"--server-side={str(self.server_side).lower()}")
+        if self.force_conflicts:
+            command.append("--force-conflicts")
+        return command
 
 
 class HelmTemplateFlags(HelmFlags):

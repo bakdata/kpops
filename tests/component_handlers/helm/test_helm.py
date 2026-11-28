@@ -406,6 +406,94 @@ class TestHelm:
             ],
         )
 
+    @pytest.mark.parametrize(
+        ("helm_major_version", "flags", "expected_flags"),
+        [
+            pytest.param(4, HelmUpgradeInstallFlags(), [], id="helm 4 defaults"),
+            pytest.param(
+                4,
+                HelmUpgradeInstallFlags(server_side=True, force_conflicts=True),
+                ["--server-side=true", "--force-conflicts"],
+                id="helm 4 server-side with force-conflicts",
+            ),
+            pytest.param(
+                4,
+                HelmUpgradeInstallFlags(server_side=False),
+                ["--server-side=false"],
+                id="helm 4 client-side apply",
+            ),
+            pytest.param(
+                3,
+                HelmUpgradeInstallFlags(server_side=True, force_conflicts=True),
+                [],
+                id="helm 3 ignores server-side flags",
+            ),
+        ],
+    )
+    async def test_should_set_server_side_apply_flags(
+        self,
+        helm: Helm,
+        mocker: MockerFixture,
+        run_command_async: AsyncMock,
+        helm_major_version: int,
+        flags: HelmUpgradeInstallFlags,
+        expected_flags: list[str],
+    ) -> None:
+        mocker.patch.object(
+            Helm,
+            "version",
+            return_value=Version(major=helm_major_version, minor=0, patch=0),
+            new_callable=mocker.PropertyMock,
+        )
+        helm = Helm(helm_config=HelmConfig())
+
+        await helm.upgrade_install(
+            release_name="test-release",
+            chart="test-repository/streams-app",
+            namespace="test-namespace",
+            dry_run=False,
+            values={"commandLine": "test"},
+            flags=flags,
+        )
+        run_command_async.assert_called_once_with(
+            [
+                "helm",
+                "upgrade",
+                "test-release",
+                "test-repository/streams-app",
+                "--install",
+                "--namespace",
+                "test-namespace",
+                "--values",
+                "values.yaml",
+                "--timeout",
+                "5m0s",
+                "--wait",
+                *expected_flags,
+            ],
+        )
+
+    @pytest.mark.parametrize(
+        ("force", "server_side"),
+        [
+            pytest.param(True, None, id="force-replace"),
+            pytest.param(False, False, id="client-side apply"),
+        ],
+    )
+    def test_should_reject_invalid_force_conflicts_combination(
+        self, force: bool, server_side: bool | None
+    ) -> None:
+        with pytest.raises(ValueError, match="--force-conflicts"):
+            HelmUpgradeInstallFlags(
+                force_conflicts=True, force=force, server_side=server_side
+            )
+
+    def test_should_not_pass_server_side_flags_to_template(self) -> None:
+        flags = HelmTemplateFlags(server_side=True, force_conflicts=True)
+        command = flags.to_command(Version(major=4))
+        assert "--force-conflicts" not in command
+        assert not any(flag.startswith("--server-side") for flag in command)
+
     async def test_should_call_run_command_method_when_uninstalling_streams_app(
         self, helm: Helm, run_command_async: AsyncMock
     ) -> None:
