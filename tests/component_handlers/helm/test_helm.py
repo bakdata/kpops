@@ -22,7 +22,9 @@ from kpops.component_handlers.helm.model import (
     HelmTemplateFlags,
     HelmUpgradeInstallFlags,
     RepoAuthFlags,
+    ServerSideApply,
     Version,
+    _warn_server_side_apply_unsupported,
 )
 from kpops.components.common.app_type import AppType
 from kpops.manifests.kubernetes import KubernetesManifest
@@ -413,6 +415,67 @@ class TestHelm:
                 "--wait",
             ],
         )
+
+    @pytest.mark.parametrize(
+        ("flags", "expected_flags"),
+        [
+            pytest.param(HelmUpgradeInstallFlags(), [], id="auto"),
+            pytest.param(
+                HelmUpgradeInstallFlags(server_side=True, force_conflicts=True),
+                ["--server-side=true", "--force-conflicts"],
+                id="server-side with force-conflicts",
+            ),
+            pytest.param(
+                HelmUpgradeInstallFlags(server_side=False),
+                ["--server-side=false"],
+                id="client-side",
+            ),
+            pytest.param(
+                HelmUpgradeInstallFlags(force_conflicts=True),
+                ["--force-conflicts"],
+                id="auto with force-conflicts",
+            ),
+        ],
+    )
+    def test_should_set_server_side_apply_flags_on_helm_4(
+        self, flags: HelmUpgradeInstallFlags, expected_flags: list[str]
+    ) -> None:
+        assert flags.to_command(Version(major=4)) == [
+            "--timeout",
+            "5m0s",
+            "--wait",
+            *expected_flags,
+        ]
+
+    def test_should_warn_once_and_ignore_server_side_apply_flags_on_helm_3(
+        self,
+    ) -> None:
+        _warn_server_side_apply_unsupported.cache_clear()
+        flags = HelmUpgradeInstallFlags(server_side=True, force_conflicts=True)
+        with capture_logs() as logs:
+            first = flags.to_command(Version(major=3))
+            second = flags.to_command(Version(major=3))
+        assert first == second == ["--timeout", "5m0s", "--wait"]
+        assert [log["event"] for log in logs] == [
+            "Helm flags --server-side and --force-conflicts require Helm 4. Ignoring them."
+        ]
+
+    @pytest.mark.parametrize(
+        ("force_replace", "server_side"),
+        [
+            pytest.param(True, "auto", id="force-replace"),
+            pytest.param(False, False, id="client-side"),
+        ],
+    )
+    def test_should_reject_invalid_force_conflicts_combination(
+        self, force_replace: bool, server_side: ServerSideApply
+    ) -> None:
+        with pytest.raises(ValueError, match="--force-conflicts"):
+            HelmConfig(
+                force_conflicts=True,
+                force_replace=force_replace,
+                server_side=server_side,
+            )
 
     async def test_should_call_run_command_method_when_uninstalling_streams_app(
         self, helm: Helm, run_command_async: AsyncMock

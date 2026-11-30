@@ -43,6 +43,8 @@ def test_kpops_config_with_default_values() -> None:
     assert default_config.helm_config.api_version is None
     assert default_config.helm_config.timeout is None
     assert default_config.helm_config.force_replace is False
+    assert default_config.helm_config.server_side == "auto"
+    assert default_config.helm_config.force_conflicts is False
     assert default_config.retain_clean_jobs is False
 
 

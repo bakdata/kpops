@@ -14,6 +14,7 @@ from kpops.component_handlers.helm.model import (
     HelmRepoConfig,
     HelmUpgradeInstallFlags,
     RepoAuthFlags,
+    ServerSideApply,
 )
 from kpops.components.base_components.helm_app import HelmApp, HelmAppValues
 from kpops.config import KpopsConfig, get_config, set_config
@@ -250,6 +251,89 @@ class TestHelmApp:
         assert flags.set_file == {"config": Path("config.yaml")}
         with pytest.raises(ValidationError):
             flags.version = 1  # ty: ignore[invalid-assignment]
+
+    @pytest.mark.parametrize(
+        (
+            "local_server_side",
+            "global_server_side",
+            "local_force_conflicts",
+            "global_force_conflicts",
+            "expected_server_side",
+            "expected_force_conflicts",
+        ),
+        [
+            pytest.param(None, "auto", None, False, "auto", False, id="defaults"),
+            pytest.param(None, True, None, True, True, True, id="global"),
+            pytest.param(
+                False, True, False, True, False, False, id="local overrides global"
+            ),
+            pytest.param("auto", True, None, False, "auto", False, id="local auto"),
+        ],
+    )
+    def test_should_apply_server_side_apply_precedence(
+        self,
+        local_server_side: ServerSideApply | None,
+        global_server_side: ServerSideApply,
+        local_force_conflicts: bool | None,
+        global_force_conflicts: bool,
+        expected_server_side: ServerSideApply,
+        expected_force_conflicts: bool,
+        app_values: HelmAppValues,
+    ) -> None:
+        original_config = get_config()
+        set_config(
+            KpopsConfig(
+                kafka_brokers="broker:9092",
+                helm_config=HelmConfig(
+                    server_side=global_server_side,
+                    force_conflicts=global_force_conflicts,
+                ),
+            )
+        )
+        try:
+            helm_app = HelmApp(
+                name="test-helm-app",
+                values=app_values,
+                namespace="test-namespace",
+                server_side=local_server_side,
+                force_conflicts=local_force_conflicts,
+            )
+            assert helm_app.deploy_flags.server_side == expected_server_side
+            assert helm_app.deploy_flags.force_conflicts == expected_force_conflicts
+        finally:
+            set_config(original_config)
+
+    @pytest.mark.parametrize(
+        ("helm_config", "server_side", "force_conflicts"),
+        [
+            pytest.param(
+                HelmConfig(force_replace=True), None, True, id="global force-replace"
+            ),
+            pytest.param(
+                HelmConfig(force_conflicts=True), False, None, id="local client-side"
+            ),
+        ],
+    )
+    def test_should_reject_invalid_effective_force_conflicts(
+        self,
+        helm_config: HelmConfig,
+        server_side: ServerSideApply | None,
+        force_conflicts: bool | None,
+        app_values: HelmAppValues,
+    ) -> None:
+        original_config = get_config()
+        set_config(KpopsConfig(kafka_brokers="broker:9092", helm_config=helm_config))
+        try:
+            with pytest.raises(ValidationError, match="--force-conflicts"):
+                HelmApp(
+                    name="test-helm-app",
+                    values=app_values,
+                    namespace="test-namespace",
+                    server_side=server_side,
+                    force_conflicts=force_conflicts,
+                )
+        finally:
+            set_config(original_config)
 
     async def test_should_call_helm_uninstall_when_destroying_helm_app(
         self,

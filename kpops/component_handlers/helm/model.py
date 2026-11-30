@@ -1,10 +1,13 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+import structlog
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from kpops.component_handlers.helm import HELM
 from kpops.component_handlers.helm.exception import ParseError
 from kpops.manifests.kubernetes import KubernetesManifest
 from kpops.utils.pydantic import (
@@ -12,6 +15,8 @@ from kpops.utils.pydantic import (
     SerializeAsOptional,
     SerializeAsOptionalModel,
 )
+
+log = structlog.get_logger(HELM)
 
 KeyPath = tuple[str, ...]
 
@@ -76,6 +81,26 @@ class HelmRepoConfig(DescConfigModel):
     repo_auth_flags: RepoAuthFlags = RepoAuthFlags()
 
 
+type ServerSideApply = bool | Literal["auto"]
+
+
+def validate_server_side_apply(
+    *, server_side: ServerSideApply, force_conflicts: bool, force_replace: bool
+) -> None:
+    """Reject flag combinations that Helm rejects or that have no effect.
+
+    :raises ValueError: --force-conflicts is combined with --force-replace or client-side apply
+    """
+    if not force_conflicts:
+        return
+    if force_replace:
+        msg = "Helm flags --force-conflicts and --force-replace are mutually exclusive."
+        raise ValueError(msg)
+    if server_side is False:
+        msg = "Helm flag --force-conflicts requires server-side apply, but --server-side=false is set."
+        raise ValueError(msg)
+
+
 class HelmConfig(DescConfigModel):
     """Global Helm configuration.
 
@@ -84,6 +109,8 @@ class HelmConfig(DescConfigModel):
     :param api_version: Kubernetes API version used for `Capabilities.APIVersions`
     :param timeout: Helm flag --timeout. Duration to wait for any individual Kubernetes operation
     :param force_replace: Helm flag --force-replace. Forces resource updates by replacement
+    :param server_side: Helm flag --server-side (Helm 4 only). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases
+    :param force_conflicts: Helm flag --force-conflicts (Helm 4 only). Server-side apply overwrites fields managed by other tools
     """
 
     context: str | None = Field(default=None, examples=["dev-storage"])
@@ -91,6 +118,19 @@ class HelmConfig(DescConfigModel):
     api_version: str | None = Field(default=None, title="API version")
     timeout: str | None = Field(default=None, title="Helm flag --timeout")
     force_replace: bool = Field(default=False, title="Force Upgrade")
+    server_side: ServerSideApply = Field(
+        default="auto", title="Helm flag --server-side"
+    )
+    force_conflicts: bool = Field(default=False, title="Helm flag --force-conflicts")
+
+    @model_validator(mode="after")
+    def validate_force_conflicts(self) -> Self:
+        validate_server_side_apply(
+            server_side=self.server_side,
+            force_conflicts=self.force_conflicts,
+            force_replace=self.force_replace,
+        )
+        return self
 
 
 DEFAULT_HELM_TIMEOUT = "5m0s"
@@ -135,6 +175,8 @@ class HelmUpgradeInstallFlags(BaseModel):
     timeout: str | None = DEFAULT_HELM_TIMEOUT
     wait: bool = True
     wait_for_jobs: bool = False
+    server_side: ServerSideApply = "auto"
+    force_conflicts: bool = False
 
     model_config: ClassVar[ConfigDict] = ConfigDict(
         validate_assignment=True, extra="forbid"
@@ -155,7 +197,28 @@ class HelmUpgradeInstallFlags(BaseModel):
             command.append("--wait")
         if self.wait_for_jobs:
             command.append("--wait-for-jobs")
+        command.extend(self._server_side_apply_command(helm_version))
         return command
+
+    def _server_side_apply_command(self, helm_version: Version) -> list[str]:
+        if self.server_side == "auto" and not self.force_conflicts:
+            return []
+        if helm_version.major < 4:
+            _warn_server_side_apply_unsupported()
+            return []
+        command: list[str] = []
+        if self.server_side != "auto":
+            command.append(f"--server-side={str(self.server_side).lower()}")
+        if self.force_conflicts:
+            command.append("--force-conflicts")
+        return command
+
+
+@cache
+def _warn_server_side_apply_unsupported() -> None:
+    log.warning(
+        "Helm flags --server-side and --force-conflicts require Helm 4. Ignoring them."
+    )
 
 
 class HelmTemplateFlags(BaseModel):
