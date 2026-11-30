@@ -1,13 +1,10 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
-from functools import cache
 from pathlib import Path
-from typing import ClassVar, Literal, Self
+from typing import ClassVar, Literal, Self, override
 
-import structlog
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from kpops.component_handlers.helm import HELM
 from kpops.component_handlers.helm.exception import ParseError
 from kpops.manifests.kubernetes import KubernetesManifest
 from kpops.utils.pydantic import (
@@ -16,16 +13,22 @@ from kpops.utils.pydantic import (
     SerializeAsOptionalModel,
 )
 
-log = structlog.get_logger(HELM)
-
 KeyPath = tuple[str, ...]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, order=True)
 class Version:
     major: int
     minor: int = 0
     patch: int = 0
+
+    @override
+    def __str__(self) -> str:
+        return f"{self.major}.{self.minor}.{self.patch}"
+
+
+# Helm 4.0.0 to 4.0.4 drop these flags when `upgrade --install` installs a new release
+MIN_SERVER_SIDE_APPLY_VERSION = Version(4, 0, 5)
 
 
 class HelmDiffConfig(SerializeAsOptionalModel):
@@ -109,8 +112,8 @@ class HelmConfig(DescConfigModel):
     :param api_version: Kubernetes API version used for `Capabilities.APIVersions`
     :param timeout: Helm flag --timeout. Duration to wait for any individual Kubernetes operation
     :param force_replace: Helm flag --force-replace. Forces resource updates by replacement
-    :param server_side: Helm flag --server-side (Helm 4 only). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases
-    :param force_conflicts: Helm flag --force-conflicts (Helm 4 only). Server-side apply overwrites fields managed by other tools
+    :param server_side: Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases
+    :param force_conflicts: Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server-side apply overwrites fields managed by other tools
     """
 
     context: str | None = Field(default=None, examples=["dev-storage"])
@@ -203,22 +206,15 @@ class HelmUpgradeInstallFlags(BaseModel):
     def _server_side_apply_command(self, helm_version: Version) -> list[str]:
         if self.server_side == "auto" and not self.force_conflicts:
             return []
-        if helm_version.major < 4:
-            _warn_server_side_apply_unsupported()
-            return []
+        if helm_version < MIN_SERVER_SIDE_APPLY_VERSION:
+            msg = f"Helm flags --server-side and --force-conflicts require Helm {MIN_SERVER_SIDE_APPLY_VERSION} or later. The current Helm version is {helm_version}. Upgrade Helm or remove these options."
+            raise RuntimeError(msg)
         command: list[str] = []
         if self.server_side != "auto":
             command.append(f"--server-side={str(self.server_side).lower()}")
         if self.force_conflicts:
             command.append("--force-conflicts")
         return command
-
-
-@cache
-def _warn_server_side_apply_unsupported() -> None:
-    log.warning(
-        "Helm flags --server-side and --force-conflicts require Helm 4. Ignoring them."
-    )
 
 
 class HelmTemplateFlags(BaseModel):

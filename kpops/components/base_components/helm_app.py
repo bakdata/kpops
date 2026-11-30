@@ -80,8 +80,8 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     :param version: Helm chart version, defaults to None
     :param values: Helm app values
     :param timeout: Timeout for Helm operations to finish
-    :param server_side: Helm flag --server-side (Helm 4 only), overrides the global Helm config
-    :param force_conflicts: Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config
+    :param server_side: Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config
+    :param force_conflicts: Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config
     """
 
     repo_config: Annotated[SkipGenerate[HelmRepoConfig | None], Section.ARTIFACT] = None

@@ -78,7 +78,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
+                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
                     "title": "Force Conflicts"
                 },
                 "from": {
@@ -142,7 +142,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
+                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -783,7 +783,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
+                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
                     "title": "Force Conflicts"
                 },
                 "from": {
@@ -847,7 +847,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
+                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -1595,7 +1595,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
+                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
                     "title": "Force Conflicts"
                 },
                 "name": {
@@ -1636,7 +1636,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
+                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -3940,7 +3940,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
+                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
                     "title": "Force Conflicts"
                 },
                 "name": {
@@ -3991,7 +3991,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
+                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -4935,7 +4935,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
+                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
                     "title": "Force Conflicts"
                 },
                 "from": {
@@ -4999,7 +4999,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
+                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [

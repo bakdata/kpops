@@ -24,7 +24,6 @@ from kpops.component_handlers.helm.model import (
     RepoAuthFlags,
     ServerSideApply,
     Version,
-    _warn_server_side_apply_unsupported,
 )
 from kpops.components.common.app_type import AppType
 from kpops.manifests.kubernetes import KubernetesManifest
@@ -437,27 +436,49 @@ class TestHelm:
             ),
         ],
     )
-    def test_should_set_server_side_apply_flags_on_helm_4(
+    def test_should_set_server_side_apply_flags(
         self, flags: HelmUpgradeInstallFlags, expected_flags: list[str]
     ) -> None:
-        assert flags.to_command(Version(major=4)) == [
+        assert flags.to_command(Version(4, 0, 5)) == [
             "--timeout",
             "5m0s",
             "--wait",
             *expected_flags,
         ]
 
-    def test_should_warn_once_and_ignore_server_side_apply_flags_on_helm_3(
-        self,
+    @pytest.mark.parametrize(
+        "helm_version",
+        [
+            pytest.param(Version(3, 19, 0), id="helm 3"),
+            pytest.param(Version(4, 0, 0), id="helm 4.0.0"),
+            pytest.param(Version(4, 0, 4), id="helm 4.0.4"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        "flags",
+        [
+            pytest.param(HelmUpgradeInstallFlags(server_side=False), id="server-side"),
+            pytest.param(
+                HelmUpgradeInstallFlags(force_conflicts=True), id="force-conflicts"
+            ),
+        ],
+    )
+    def test_should_reject_server_side_apply_flags_on_unsupported_helm(
+        self, flags: HelmUpgradeInstallFlags, helm_version: Version
     ) -> None:
-        _warn_server_side_apply_unsupported.cache_clear()
-        flags = HelmUpgradeInstallFlags(server_side=True, force_conflicts=True)
-        with capture_logs() as logs:
-            first = flags.to_command(Version(major=3))
-            second = flags.to_command(Version(major=3))
-        assert first == second == ["--timeout", "5m0s", "--wait"]
-        assert [log["event"] for log in logs] == [
-            "Helm flags --server-side and --force-conflicts require Helm 4. Ignoring them."
+        with pytest.raises(
+            RuntimeError,
+            match=re.escape(
+                f"require Helm 4.0.5 or later. The current Helm version is {helm_version}."
+            ),
+        ):
+            flags.to_command(helm_version)
+
+    def test_should_allow_auto_on_unsupported_helm(self) -> None:
+        assert HelmUpgradeInstallFlags().to_command(Version(4, 0, 0)) == [
+            "--timeout",
+            "5m0s",
+            "--wait",
         ]
 
     @pytest.mark.parametrize(

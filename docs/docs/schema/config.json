@@ -40,7 +40,7 @@
                 },
                 "force_conflicts": {
                     "default": false,
-                    "description": "Helm flag --force-conflicts (Helm 4 only). Server-side apply overwrites fields managed by other tools",
+                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server-side apply overwrites fields managed by other tools",
                     "title": "Helm flag --force-conflicts",
                     "type": "boolean"
                 },
@@ -53,7 +53,7 @@
                 "server_side": {
                     "$ref": "#/$defs/ServerSideApply",
                     "default": "auto",
-                    "description": "Helm flag --server-side (Helm 4 only). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases",
+                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases",
                     "title": "Helm flag --server-side"
                 },
                 "timeout": {
