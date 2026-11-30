@@ -40,7 +40,7 @@
                 },
                 "force_conflicts": {
                     "default": false,
-                    "description": "Helm flag --force-conflicts (Helm 4 only). Force server-side apply changes against conflicts",
+                    "description": "Helm flag --force-conflicts (Helm 4 only). Server-side apply overwrites fields managed by other tools",
                     "title": "Helm flag --force-conflicts",
                     "type": "boolean"
                 },
@@ -51,16 +51,9 @@
                     "type": "boolean"
                 },
                 "server_side": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only). Use server-side apply. If unset, Helm decides automatically",
+                    "$ref": "#/$defs/ServerSideApply",
+                    "default": "auto",
+                    "description": "Helm flag --server-side (Helm 4 only). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases",
                     "title": "Helm flag --server-side"
                 },
                 "timeout": {
@@ -173,6 +166,17 @@
             "title": "SchemaRegistryConfig",
             "type": "object"
         },
+        "ServerSideApply": {
+            "anyOf": [
+                {
+                    "type": "boolean"
+                },
+                {
+                    "const": "auto",
+                    "type": "string"
+                }
+            ]
+        },
         "StrimziTopicConfig": {
             "additionalProperties": false,
             "description": "Configuration for Strimzi Kafka Topics.",
@@ -243,7 +247,7 @@
                 "debug": false,
                 "force_conflicts": false,
                 "force_replace": false,
-                "server_side": null,
+                "server_side": "auto",
                 "timeout": null
             },
             "description": "Global flags for Helm."

@@ -135,15 +135,14 @@
                 "server_side": {
                     "anyOf": [
                         {
-                            "type": "boolean"
+                            "$ref": "#/$defs/ServerSideApply"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config",
-                    "title": "Server Side"
+                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -841,15 +840,14 @@
                 "server_side": {
                     "anyOf": [
                         {
-                            "type": "boolean"
+                            "$ref": "#/$defs/ServerSideApply"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config",
-                    "title": "Server Side"
+                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -1631,15 +1629,14 @@
                 "server_side": {
                     "anyOf": [
                         {
-                            "type": "boolean"
+                            "$ref": "#/$defs/ServerSideApply"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config",
-                    "title": "Server Side"
+                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -3987,15 +3984,14 @@
                 "server_side": {
                     "anyOf": [
                         {
-                            "type": "boolean"
+                            "$ref": "#/$defs/ServerSideApply"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config",
-                    "title": "Server Side"
+                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -4856,6 +4852,17 @@
             "title": "RestartPolicy",
             "type": "string"
         },
+        "ServerSideApply": {
+            "anyOf": [
+                {
+                    "type": "boolean"
+                },
+                {
+                    "const": "auto",
+                    "type": "string"
+                }
+            ]
+        },
         "ServiceConfig": {
             "description": "Base model for configuring a service for the Kafka Streams application.",
             "properties": {
@@ -4985,15 +4992,14 @@
                 "server_side": {
                     "anyOf": [
                         {
-                            "type": "boolean"
+                            "$ref": "#/$defs/ServerSideApply"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config",
-                    "title": "Server Side"
+                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
