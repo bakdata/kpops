@@ -38,11 +38,30 @@
                     "title": "Debug",
                     "type": "boolean"
                 },
+                "force_conflicts": {
+                    "default": false,
+                    "description": "Helm flag --force-conflicts (Helm 4 only). Force server-side apply changes against conflicts",
+                    "title": "Helm flag --force-conflicts",
+                    "type": "boolean"
+                },
                 "force_replace": {
                     "default": false,
                     "description": "Helm flag --force-replace. Forces resource updates by replacement",
                     "title": "Force Upgrade",
                     "type": "boolean"
+                },
+                "server_side": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Helm flag --server-side (Helm 4 only). Use server-side apply. If unset, Helm decides automatically",
+                    "title": "Helm flag --server-side"
                 },
                 "timeout": {
                     "anyOf": [
@@ -222,7 +241,9 @@
                 "api_version": null,
                 "context": null,
                 "debug": false,
+                "force_conflicts": false,
                 "force_replace": false,
+                "server_side": null,
                 "timeout": null
             },
             "description": "Global flags for Helm."
