@@ -16,6 +16,7 @@ from kpops.component_handlers.helm.exception import (
 )
 from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.model import (
+    HelmChartFlags,
     HelmConfig,
     HelmTemplate,
     HelmTemplateFlags,
@@ -291,8 +292,11 @@ class TestHelm:
             namespace="test-namespace",
             values={},
             flags=HelmUpgradeInstallFlags(
-                ca_file=Path("a_file.ca"),
-                insecure_skip_tls_verify=True,
+                chart_flags=HelmChartFlags(
+                    repo_auth=RepoAuthFlags(
+                        ca_file=Path("a_file.ca"), insecure_skip_tls_verify=True
+                    )
+                )
             ),
         )
 
@@ -326,13 +330,17 @@ class TestHelm:
             dry_run=True,
             values={"commandLine": "test"},
             flags=HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(
+                    set_file={
+                        "key1": Path("example/path1"),
+                        "key2": Path("example/path2"),
+                    },
+                    version="2.4.2",
+                ),
                 create_namespace=True,
                 force=True,
-                set_file={"key1": Path("example/path1"), "key2": Path("example/path2")},
                 timeout="120s",
-                wait=True,
                 wait_for_jobs=True,
-                version="2.4.2",
             ),
         )
         run_command_async.assert_called_once_with(
@@ -348,9 +356,9 @@ class TestHelm:
                 "values.yaml",
                 "--set-file",
                 f"key1=example{os.path.sep}path1,key2=example{os.path.sep}path2",
-                "--create-namespace",
                 "--version",
                 "2.4.2",
+                "--create-namespace",
                 "--force",
                 "--timeout",
                 "120s",
@@ -656,9 +664,12 @@ class TestHelm:
             namespace="test-ns",
             values={"commandLine": "test"},
             flags=HelmTemplateFlags(
+                chart_flags=HelmChartFlags(
+                    repo_auth=RepoAuthFlags(
+                        ca_file=Path("a_file.ca"), cert_file=Path("a_file.pem")
+                    )
+                ),
                 api_version="2.1.1",
-                ca_file=Path("a_file.ca"),
-                cert_file=Path("a_file.pem"),
             ),
         )
         mock_execute.assert_called_once_with(
@@ -675,9 +686,6 @@ class TestHelm:
                 "a_file.ca",
                 "--cert-file",
                 "a_file.pem",
-                "--timeout",
-                "5m0s",
-                "--wait",
                 "--api-versions",
                 "2.1.1",
             ],
@@ -702,9 +710,6 @@ class TestHelm:
                 "test-ns",
                 "--values",
                 "values.yaml",
-                "--timeout",
-                "5m0s",
-                "--wait",
             ],
         )
 

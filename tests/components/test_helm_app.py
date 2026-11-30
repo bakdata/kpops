@@ -7,6 +7,7 @@ from structlog.testing import capture_logs
 
 from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.model import (
+    HelmChartFlags,
     HelmConfig,
     HelmRepoConfig,
     HelmUpgradeInstallFlags,
@@ -121,7 +122,7 @@ class TestHelmApp:
                     "fullnameOverride": "${pipeline.name}-test-helm-app",
                     "foo": "test-value",
                 },
-                HelmUpgradeInstallFlags(version="3.4.5"),
+                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.4.5")),
             ),
         ]
 

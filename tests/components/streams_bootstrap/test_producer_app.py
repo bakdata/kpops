@@ -7,7 +7,10 @@ from structlog.testing import capture_logs
 from kpops.component_handlers import get_handlers
 from kpops.component_handlers.helm.dry_run_handler import DryRunHandler
 from kpops.component_handlers.helm.helm import Helm
-from kpops.component_handlers.helm.model import HelmUpgradeInstallFlags
+from kpops.component_handlers.helm.model import (
+    HelmChartFlags,
+    HelmUpgradeInstallFlags,
+)
 from kpops.component_handlers.helm.utils import create_helm_release_name
 from kpops.components.base_components import ConsumesTopics
 from kpops.components.common.topic import (
@@ -199,17 +202,7 @@ class TestProducerApp:
                         "outputTopic": "producer-app-output-topic",
                     },
                 },
-                HelmUpgradeInstallFlags(
-                    force=False,
-                    username=None,
-                    password=None,
-                    ca_file=None,
-                    insecure_skip_tls_verify=False,
-                    timeout="5m0s",
-                    version="3.2.1",
-                    wait=True,
-                    wait_for_jobs=False,
-                ),
+                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.2.1")),
             ),
         ]
 
@@ -271,7 +264,9 @@ class TestProducerApp:
                         "outputTopic": "producer-app-output-topic",
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.2.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.2.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.print_helm_diff(
                 ANY,
@@ -328,7 +323,9 @@ class TestProducerApp:
                         "outputTopic": "producer-app-output-topic",
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.2.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.2.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 "test-namespace",
@@ -481,7 +478,9 @@ class TestProducerApp:
                     "schemaRegistryUrl": "http://localhost:8081",
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
 
     async def test_clean_should_fall_back_to_local_values_when_validation_of_cluster_values_fails(
@@ -548,7 +547,9 @@ class TestProducerApp:
                     "outputTopic": "test-output-topic",
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
 
     def test_validate_cron_expression(self) -> None:

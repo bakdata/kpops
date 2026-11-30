@@ -18,6 +18,7 @@ from structlog.testing import capture_logs
 from kpops.component_handlers import get_handlers
 from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.model import (
+    HelmChartFlags,
     HelmRepoConfig,
     HelmUpgradeInstallFlags,
     RepoAuthFlags,
@@ -147,21 +148,19 @@ class TestStreamsApp:
         )
 
     def test_cleaner_inherits_repo_auth_flags(self, streams_app: StreamsApp) -> None:
+        repo_auth = RepoAuthFlags(
+            username="user",
+            password="secret",
+            ca_file=Path("ca.pem"),
+            insecure_skip_tls_verify=True,
+        )
         streams_app.repo_config = HelmRepoConfig(
             repository_name="private-repo",
             url="https://charts.example.com",
-            repo_auth_flags=RepoAuthFlags(
-                username="user",
-                password="secret",
-                ca_file=Path("ca.pem"),
-                insecure_skip_tls_verify=True,
-            ),
+            repo_auth_flags=repo_auth,
         )
-        flags = streams_app._cleaner.helm_flags
-        assert flags.username == "user"
-        assert flags.password == "secret"
-        assert flags.ca_file == Path("ca.pem")
-        assert flags.insecure_skip_tls_verify is True
+        flags = streams_app._cleaner.deploy_flags
+        assert flags.chart_flags.repo_auth == repo_auth
         assert flags.wait is True
         assert flags.wait_for_jobs is True
 
@@ -485,18 +484,7 @@ class TestStreamsApp:
                         "errorTopic": "streams-app-error-topic",
                     },
                 },
-                HelmUpgradeInstallFlags(
-                    create_namespace=False,
-                    force=False,
-                    username=None,
-                    password=None,
-                    ca_file=None,
-                    insecure_skip_tls_verify=False,
-                    timeout="5m0s",
-                    version="3.6.1",
-                    wait=True,
-                    wait_for_jobs=False,
-                ),
+                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.6.1")),
             ),
         ]
 
@@ -554,7 +542,9 @@ class TestStreamsApp:
                         "deleteOutput": False,
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,
@@ -606,7 +596,9 @@ class TestStreamsApp:
                         "deleteOutput": True,
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,
@@ -695,7 +687,9 @@ class TestStreamsApp:
                     "schemaRegistryUrl": "http://localhost:8081",
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
 
     async def test_should_deploy_clean_up_job_with_values_in_cluster_when_clean(
@@ -776,7 +770,9 @@ class TestStreamsApp:
                     "schemaRegistryUrl": "http://localhost:8081",
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
 
     async def test_get_input_output_topics(self) -> None:
@@ -1077,7 +1073,9 @@ class TestStreamsApp:
                         "storageClass": "foo",
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,
@@ -1199,5 +1197,7 @@ class TestStreamsApp:
                     "deleteOutput": True,
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
