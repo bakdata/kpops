@@ -38,23 +38,11 @@
                     "title": "Debug",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "default": false,
-                    "description": "Helm flag --force-conflicts (Helm 4 only). Server-side apply overwrites fields managed by other tools",
-                    "title": "Helm flag --force-conflicts",
-                    "type": "boolean"
-                },
                 "force_replace": {
                     "default": false,
                     "description": "Helm flag --force-replace. Forces resource updates by replacement",
                     "title": "Force Upgrade",
                     "type": "boolean"
-                },
-                "server_side": {
-                    "$ref": "#/$defs/ServerSideApply",
-                    "default": "auto",
-                    "description": "Helm flag --server-side (Helm 4 only). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases",
-                    "title": "Helm flag --server-side"
                 },
                 "timeout": {
                     "anyOf": [
@@ -166,17 +154,6 @@
             "title": "SchemaRegistryConfig",
             "type": "object"
         },
-        "ServerSideApply": {
-            "anyOf": [
-                {
-                    "type": "boolean"
-                },
-                {
-                    "const": "auto",
-                    "type": "string"
-                }
-            ]
-        },
         "StrimziTopicConfig": {
             "additionalProperties": false,
             "description": "Configuration for Strimzi Kafka Topics.",
@@ -245,9 +222,7 @@
                 "api_version": null,
                 "context": null,
                 "debug": false,
-                "force_conflicts": false,
                 "force_replace": false,
-                "server_side": "auto",
                 "timeout": null
             },
             "description": "Global flags for Helm."

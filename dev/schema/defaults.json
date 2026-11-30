@@ -68,19 +68,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "from": {
                     "anyOf": [
                         {
@@ -131,18 +118,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -773,19 +748,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "from": {
                     "anyOf": [
                         {
@@ -836,18 +798,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -1585,19 +1535,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "name": {
                     "description": "Component name",
                     "title": "Name",
@@ -1625,18 +1562,6 @@
                     ],
                     "default": null,
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -4373,19 +4298,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "name": {
                     "description": "Component name",
                     "title": "Name",
@@ -4423,18 +4335,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -5295,17 +5195,6 @@
             "title": "RestartPolicy",
             "type": "string"
         },
-        "ServerSideApply": {
-            "anyOf": [
-                {
-                    "type": "boolean"
-                },
-                {
-                    "const": "auto",
-                    "type": "string"
-                }
-            ]
-        },
         "ServiceConfig": {
             "description": "Base model for configuring a service for the Kafka Streams application.",
             "properties": {
@@ -5368,19 +5257,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "from": {
                     "anyOf": [
                         {
@@ -5431,18 +5307,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
@@ -6126,19 +5990,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (Helm 4 only), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "name": {
                     "description": "Component name",
                     "title": "Name",
@@ -6176,18 +6027,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (Helm 4 only), overrides the global Helm config"
                 },
                 "timeout": {
                     "anyOf": [
