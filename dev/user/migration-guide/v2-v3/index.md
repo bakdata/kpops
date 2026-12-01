@@ -38,7 +38,7 @@ All Helm-specific parts of the built-in [`KubernetesApp`](<https://bakdata.githu
       ...
 ```
 
-## [Create StreamsBootstrap component &amp; refactor cleanup jobs as individual HelmApp](<https://github.com/bakdata/kpops/pull/398>)
+## [Create StreamsBootstrap component & refactor cleanup jobs as individual HelmApp](<https://github.com/bakdata/kpops/pull/398>)
 
 Previously the default `KafkaApp` component configured the [streams-bootstrap](<https://bakdata.github.io/streams-bootstrap/>) Helm Charts. Now, this component is no longer tied to Helm (or Kubernetes). Instead, there is a new `StreamsBootstrap` component that configures the Helm Chart repository for the components that use it, e.g. `StreamsApp` and `ProducerApp`. If you are using non-default values for the Helm Chart repository or version, it has to be updated as shown below.
 
@@ -66,7 +66,7 @@ Internally, the [Kafka Connector resetter](<https://bakdata.github.io/kpops/dev/
 +   resetter_namespace: my-namespace
 ```
 
-## [Make Kafka REST Proxy &amp; Kafka Connect hosts default and improve Schema Registry config](<https://github.com/bakdata/kpops/pull/354>)
+## [Make Kafka REST Proxy & Kafka Connect hosts default and improve Schema Registry config](<https://github.com/bakdata/kpops/pull/354>)
 
 The breaking changes target the `config.yaml` file:
 
@@ -114,7 +114,7 @@ The variable is now called `kafka_brokers`.
 ...
 ```
 
-## [Define custom components module &amp; pipeline base dir globally](<https://github.com/bakdata/kpops/pull/387>)
+## [Define custom components module & pipeline base dir globally](<https://github.com/bakdata/kpops/pull/387>)
 
 > [!WARNING]
 >
