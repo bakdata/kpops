@@ -27,9 +27,7 @@ Now each command has its own flags class. Flags that every command uses are defi
 
 ### Override `chart_flags` instead of `helm_flags`
 
-Override `chart_flags` to change the flags for all Helm commands of a component, such as files passed with `set_file`. Override `deploy_flags` to change the flags for deployment only.
-
-The flag classes are now immutable, so assigning a field raises an error. Return a changed copy with `model_copy` instead:
+Override `chart_flags` to change the flags for all Helm commands of a component, such as files passed with `set_file`. Override `deploy_flags` to change the flags for deployment only. The method body does not need to change:
 
 ```diff
 - from kpops.component_handlers.helm.model import HelmFlags
@@ -41,22 +39,11 @@ The flag classes are now immutable, so assigning a field raises an error. Return
       @override
 -     def helm_flags(self) -> HelmFlags:
 -         flags = super().helm_flags
--         flags.set_file = {"config": Path("config.yaml")}
--         return flags
 +     def chart_flags(self) -> HelmChartFlags:
-+         return super().chart_flags.model_copy(
-+             update={"set_file": {"config": Path("config.yaml")}}
-+         )
++         flags = super().chart_flags
+          flags.set_file = {"config": Path("config.yaml")}
+          return flags
 ```
-
-Update code that reads flags:
-
-```diff
-- self.helm_flags.set_file
-+ self.chart_flags.set_file
-```
-
-`model_copy` does not validate the update. Use the field names and types from the table above.
 
 ### Building flags directly
 
