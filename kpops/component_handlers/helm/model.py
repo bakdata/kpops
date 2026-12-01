@@ -108,7 +108,9 @@ class HelmChartFlags(BaseModel):
     version: str | None = None
     set_file: dict[str, Path] = Field(default_factory=dict)
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True, extra="forbid")
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        validate_assignment=True, extra="forbid"
+    )
 
     def to_command(self, helm_version: Version) -> list[str]:
         command = self.repo_auth.to_command(helm_version)
@@ -134,7 +136,9 @@ class HelmUpgradeInstallFlags(BaseModel):
     wait: bool = True
     wait_for_jobs: bool = False
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True, extra="forbid")
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        validate_assignment=True, extra="forbid"
+    )
 
     def to_command(self, helm_version: Version) -> list[str]:
         command = self.chart_flags.to_command(helm_version)
@@ -160,7 +164,9 @@ class HelmTemplateFlags(BaseModel):
     chart_flags: HelmChartFlags = HelmChartFlags()
     api_version: str | None = None
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True, extra="forbid")
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        validate_assignment=True, extra="forbid"
+    )
 
     def to_command(self, helm_version: Version) -> list[str]:
         command = self.chart_flags.to_command(helm_version)

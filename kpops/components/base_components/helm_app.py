@@ -142,7 +142,11 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
         """Return flags to locate and render the Helm chart, shared by all Helm commands."""
         repo_config = self.helm_repo_config
         return HelmChartFlags(
-            repo_auth=repo_config.repo_auth_flags if repo_config else RepoAuthFlags(),
+            repo_auth=(
+                repo_config.repo_auth_flags.model_copy()
+                if repo_config
+                else RepoAuthFlags()
+            ),
             version=self.version,
         )
 
