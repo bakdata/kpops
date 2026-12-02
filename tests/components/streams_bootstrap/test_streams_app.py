@@ -18,7 +18,9 @@ from structlog.testing import capture_logs
 from kpops.component_handlers import get_handlers
 from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.model import (
+    HelmRepoConfig,
     HelmUpgradeInstallFlags,
+    RepoAuthFlags,
 )
 from kpops.component_handlers.helm.utils import create_helm_release_name
 from kpops.component_handlers.kubernetes.pvc_handler import PVCHandler
@@ -143,6 +145,25 @@ class TestStreamsApp:
             streams_app._cleaner.helm_release_name
             == "${pipeline.name}-test-streams-app-with-lo-c98c5-clean"
         )
+
+    def test_cleaner_inherits_repo_auth_flags(self, streams_app: StreamsApp) -> None:
+        streams_app.repo_config = HelmRepoConfig(
+            repository_name="private-repo",
+            url="https://charts.example.com",
+            repo_auth_flags=RepoAuthFlags(
+                username="user",
+                password="secret",
+                ca_file=Path("ca.pem"),
+                insecure_skip_tls_verify=True,
+            ),
+        )
+        flags = streams_app._cleaner.helm_flags
+        assert flags.username == "user"
+        assert flags.password == "secret"
+        assert flags.ca_file == Path("ca.pem")
+        assert flags.insecure_skip_tls_verify is True
+        assert flags.wait is True
+        assert flags.wait_for_jobs is True
 
     def test_cleaner_helm_name_override(self, streams_app: StreamsApp) -> None:
         assert (
