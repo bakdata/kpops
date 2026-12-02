@@ -1474,6 +1474,8 @@
       
         
       
+        
+      
     
     
     
@@ -1830,6 +1832,33 @@
     
   
   Migrate from v12 to v13
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user/migration-guide/v13-v14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Migrate from v13 to v14
 
     
   </span>
@@ -2429,6 +2458,20 @@
 <td>False</td>
 <td>Helm flag --force-replace. Forces resource updates by replacement</td>
 <td>helm_config.force_replace</td>
+</tr>
+<tr>
+<td>KPOPS_HELM_CONFIG__SERVER_SIDE</td>
+<td>auto</td>
+<td>False</td>
+<td>Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. <code>auto</code> keeps the method of the previous release and uses server-side apply for new releases</td>
+<td>helm_config.server_side</td>
+</tr>
+<tr>
+<td>KPOPS_HELM_CONFIG__FORCE_CONFLICTS</td>
+<td>False</td>
+<td>False</td>
+<td>Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server- side apply overwrites fields managed by other tools</td>
+<td>helm_config.force_conflicts</td>
 </tr>
 <tr>
 <td>KPOPS_RETAIN_CLEAN_JOBS</td>
