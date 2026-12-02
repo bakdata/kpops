@@ -176,6 +176,7 @@ nav:
               - Migrate from v10 to v11: user/migration-guide/v10-v11.md
               - Migrate from v11 to v12: user/migration-guide/v11-v12.md
               - Migrate from v12 to v13: user/migration-guide/v12-v13.md
+              - Migrate from v13 to v14: user/migration-guide/v13-v14.md
           - CLI usage: user/references/cli-commands.md
           - Editor integration: user/references/editor-integration.md
           - CI integration:

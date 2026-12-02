@@ -69,9 +69,6 @@ class TestManifest:
                 ANY,
                 "--version",
                 "3.6.1",
-                "--timeout",
-                "5m0s",
-                "--wait",
             ],
         )
         assert result.exit_code == 0, result.stdout
@@ -103,9 +100,6 @@ class TestManifest:
                 ANY,
                 "--version",
                 "3.6.1",
-                "--timeout",
-                "5m0s",
-                "--wait",
                 "--api-versions",
                 "2.1.1",
             ],

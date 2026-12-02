@@ -1,9 +1,9 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar, override
+from typing import ClassVar
 
-from pydantic import ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from kpops.component_handlers.helm.exception import ParseError
 from kpops.manifests.kubernetes import KubernetesManifest
@@ -93,22 +93,27 @@ class HelmConfig(DescConfigModel):
     force_replace: bool = Field(default=False, title="Force Upgrade")
 
 
-class HelmFlags(RepoAuthFlags):
-    set_file: dict[str, Path] = Field(default_factory=dict)
-    create_namespace: bool = False
+DEFAULT_HELM_TIMEOUT = "5m0s"
+
+
+class HelmChartFlags(BaseModel):
+    """Flags to locate and render a Helm chart, shared by all Helm commands.
+
+    :param repo_auth: Authorisation-related flags of the chart repository
+    :param version: Chart version
+    :param set_file: Values read from files, mapping a key path to a file path
+    """
+
+    repo_auth: RepoAuthFlags = RepoAuthFlags()
     version: str | None = None
-    force: bool = False
-    timeout: str | None = "5m0s"
-    wait: bool = True
-    wait_for_jobs: bool = False
+    set_file: dict[str, Path] = Field(default_factory=dict)
 
     model_config: ClassVar[ConfigDict] = ConfigDict(
-        extra="allow",
+        validate_assignment=True, extra="forbid"
     )
 
-    @override
     def to_command(self, helm_version: Version) -> list[str]:
-        command = super().to_command(helm_version)
+        command = self.repo_auth.to_command(helm_version)
         if self.set_file:
             command.extend(
                 [
@@ -116,10 +121,29 @@ class HelmFlags(RepoAuthFlags):
                     ",".join([f"{key}={path}" for key, path in self.set_file.items()]),
                 ]
             )
-        if self.create_namespace:
-            command.append("--create-namespace")
         if self.version:
             command.extend(["--version", self.version])
+        return command
+
+
+class HelmUpgradeInstallFlags(BaseModel):
+    """Flags for `helm upgrade --install`."""
+
+    chart_flags: HelmChartFlags = HelmChartFlags()
+    create_namespace: bool = False
+    force: bool = False
+    timeout: str | None = DEFAULT_HELM_TIMEOUT
+    wait: bool = True
+    wait_for_jobs: bool = False
+
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        validate_assignment=True, extra="forbid"
+    )
+
+    def to_command(self, helm_version: Version) -> list[str]:
+        command = self.chart_flags.to_command(helm_version)
+        if self.create_namespace:
+            command.append("--create-namespace")
         if self.force:
             if helm_version.major >= 4:
                 command.append("--force-replace")
@@ -134,15 +158,18 @@ class HelmFlags(RepoAuthFlags):
         return command
 
 
-class HelmUpgradeInstallFlags(HelmFlags): ...
+class HelmTemplateFlags(BaseModel):
+    """Flags for `helm template`."""
 
-
-class HelmTemplateFlags(HelmFlags):
+    chart_flags: HelmChartFlags = HelmChartFlags()
     api_version: str | None = None
 
-    @override
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        validate_assignment=True, extra="forbid"
+    )
+
     def to_command(self, helm_version: Version) -> list[str]:
-        command = super().to_command(helm_version)
+        command = self.chart_flags.to_command(helm_version)
         if self.api_version:
             command.extend(["--api-versions", self.api_version])
         return command

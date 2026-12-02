@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import Annotated, Any, override
+from typing import Annotated, Any, ClassVar, override
 
 import pydantic
 import structlog
@@ -11,11 +11,13 @@ from kpops.component_handlers.helm.dry_run_handler import DryRunHandler
 from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.helm_diff import HelmDiff
 from kpops.component_handlers.helm.model import (
+    DEFAULT_HELM_TIMEOUT,
+    HelmChartFlags,
     HelmDiffConfig,
-    HelmFlags,
     HelmRepoConfig,
     HelmTemplateFlags,
     HelmUpgradeInstallFlags,
+    RepoAuthFlags,
 )
 from kpops.component_handlers.helm.utils import (
     create_helm_name_override,
@@ -86,6 +88,8 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     timeout: Annotated[str | None, Section.ARTIFACT] = None
     values: V
 
+    _wait_for_jobs: ClassVar[bool] = False
+
     @property
     def helm_repo_config(self) -> HelmRepoConfig | None:
         """Helm chart repo configuration used for Helm operations."""
@@ -134,26 +138,23 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
         raise NotImplementedError(msg)
 
     @property
-    def helm_flags(self) -> HelmFlags:
-        """Return shared flags for Helm commands."""
+    def chart_flags(self) -> HelmChartFlags:
+        """Return flags to locate and render the Helm chart, shared by all Helm commands."""
         repo_config = self.helm_repo_config
-        auth_flags = repo_config.repo_auth_flags.model_dump() if repo_config else {}
-        effective_timeout = (
-            self.timeout or get_config().helm_config.timeout or HelmFlags().timeout
-        )
-        return HelmFlags(
-            **auth_flags,
+        return HelmChartFlags(
+            repo_auth=(
+                repo_config.repo_auth_flags.model_copy()
+                if repo_config
+                else RepoAuthFlags()
+            ),
             version=self.version,
-            create_namespace=get_config().create_namespace,
-            force=get_config().helm_config.force_replace,
-            timeout=effective_timeout,
         )
 
     @property
     def template_flags(self) -> HelmTemplateFlags:
         """Return flags for Helm template command."""
         return HelmTemplateFlags(
-            **self.helm_flags.model_dump(),
+            chart_flags=self.chart_flags,
             api_version=get_config().helm_config.api_version,
         )
 
@@ -175,7 +176,14 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     @property
     def deploy_flags(self) -> HelmUpgradeInstallFlags:
         """Return flags for Helm upgrade install command."""
-        return HelmUpgradeInstallFlags.model_validate(self.helm_flags.model_dump())
+        helm_config = get_config().helm_config
+        return HelmUpgradeInstallFlags(
+            chart_flags=self.chart_flags,
+            create_namespace=get_config().create_namespace,
+            force=helm_config.force_replace,
+            timeout=self.timeout or helm_config.timeout or DEFAULT_HELM_TIMEOUT,
+            wait_for_jobs=self._wait_for_jobs,
+        )
 
     @override
     async def deploy(self, dry_run: bool) -> None:

@@ -15,7 +15,10 @@ from structlog.testing import capture_logs
 
 from kpops.component_handlers import get_handlers
 from kpops.component_handlers.helm.helm import Helm
-from kpops.component_handlers.helm.model import HelmUpgradeInstallFlags
+from kpops.component_handlers.helm.model import (
+    HelmChartFlags,
+    HelmUpgradeInstallFlags,
+)
 from kpops.component_handlers.helm.utils import create_helm_release_name
 from kpops.component_handlers.kubernetes.pvc_handler import PVCHandler
 from kpops.components.base_components.models import TopicName
@@ -306,18 +309,7 @@ class TestConsumerProducerApp:
                         "errorTopic": "consumer-producer-app-error-topic",
                     },
                 },
-                HelmUpgradeInstallFlags(
-                    create_namespace=False,
-                    force=False,
-                    username=None,
-                    password=None,
-                    ca_file=None,
-                    insecure_skip_tls_verify=False,
-                    timeout="5m0s",
-                    version="3.6.1",
-                    wait=True,
-                    wait_for_jobs=False,
-                ),
+                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.6.1")),
             ),
         ]
 
@@ -378,7 +370,9 @@ class TestConsumerProducerApp:
                         "deleteOutput": False,
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,
@@ -431,7 +425,9 @@ class TestConsumerProducerApp:
                         "deleteOutput": True,
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,

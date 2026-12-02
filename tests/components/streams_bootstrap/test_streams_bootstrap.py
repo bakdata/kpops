@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from pytest_mock import MockerFixture
 
 from kpops.component_handlers.helm.model import (
+    HelmChartFlags,
     HelmRepoConfig,
     HelmUpgradeInstallFlags,
     RepoAuthFlags,
@@ -148,7 +149,7 @@ class TestStreamsBootstrap:
                     "outputTopic": "test",
                 },
             },
-            HelmUpgradeInstallFlags(version="3.2.1"),
+            HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.2.1")),
         )
 
     async def test_should_raise_validation_error_for_invalid_image_tag(self) -> None:

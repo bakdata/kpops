@@ -17,6 +17,7 @@ from structlog.testing import capture_logs
 
 from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.model import (
+    HelmChartFlags,
     HelmUpgradeInstallFlags,
 )
 from kpops.component_handlers.helm.utils import create_helm_release_name
@@ -314,18 +315,7 @@ class TestConsumerApp:
                         "bootstrapServers": "fake-broker:9092",
                     },
                 },
-                HelmUpgradeInstallFlags(
-                    create_namespace=False,
-                    force=False,
-                    username=None,
-                    password=None,
-                    ca_file=None,
-                    insecure_skip_tls_verify=False,
-                    timeout="5m0s",
-                    version="3.6.1",
-                    wait=True,
-                    wait_for_jobs=False,
-                ),
+                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.6.1")),
             ),
         ]
 
@@ -381,7 +371,9 @@ class TestConsumerApp:
                         "bootstrapServers": "fake-broker:9092",
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,
@@ -431,7 +423,9 @@ class TestConsumerApp:
                         "bootstrapServers": "fake-broker:9092",
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,
@@ -509,7 +503,9 @@ class TestConsumerApp:
                     "schemaRegistryUrl": "http://localhost:8081",
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
 
     async def test_should_deploy_clean_up_job_with_values_in_cluster_when_clean(
@@ -579,7 +575,9 @@ class TestConsumerApp:
                     "schemaRegistryUrl": "http://localhost:8081",
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
 
     async def test_get_input_topics(self) -> None:
@@ -797,7 +795,9 @@ class TestConsumerApp:
                         "storageClass": "foo",
                     },
                 },
-                HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+                HelmUpgradeInstallFlags(
+                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                ),
             ),
             mocker.call.helm_uninstall(
                 NAMESPACE,
@@ -908,5 +908,7 @@ class TestConsumerApp:
                     "inputTopics": ["test-input-topic"],
                 },
             },
-            HelmUpgradeInstallFlags(version="3.6.1", wait=True, wait_for_jobs=True),
+            HelmUpgradeInstallFlags(
+                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+            ),
         )
