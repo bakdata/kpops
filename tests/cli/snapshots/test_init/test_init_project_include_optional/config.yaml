@@ -9,7 +9,9 @@ helm_config:
   api_version: null
   context: null
   debug: false
+  force_conflicts: false
   force_replace: false
+  server_side: auto
   timeout: null
 kafka_connect:
   timeout: 30

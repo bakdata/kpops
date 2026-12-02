@@ -9,6 +9,8 @@ kpops_components_fields:
   - diff_config
   - version
   - timeout
+  - server_side
+  - force_conflicts
   - values
   consumer-producer-app:
   - name
@@ -21,6 +23,8 @@ kpops_components_fields:
   - diff_config
   - version
   - timeout
+  - server_side
+  - force_conflicts
   - values
   helm-app:
   - name
@@ -31,6 +35,8 @@ kpops_components_fields:
   - diff_config
   - version
   - timeout
+  - server_side
+  - force_conflicts
   - values
   kafka-app:
   - name
@@ -78,6 +84,8 @@ kpops_components_fields:
   - diff_config
   - version
   - timeout
+  - server_side
+  - force_conflicts
   - values
   streams-app:
   - name
@@ -90,6 +98,8 @@ kpops_components_fields:
   - diff_config
   - version
   - timeout
+  - server_side
+  - force_conflicts
   - values
   streams-bootstrap:
   - name
@@ -100,6 +110,8 @@ kpops_components_fields:
   - diff_config
   - version
   - timeout
+  - server_side
+  - force_conflicts
   - values
 kpops_components_inheritance_ref:
   consumer-app:

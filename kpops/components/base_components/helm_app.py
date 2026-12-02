@@ -18,6 +18,8 @@ from kpops.component_handlers.helm.model import (
     HelmTemplateFlags,
     HelmUpgradeInstallFlags,
     RepoAuthFlags,
+    ServerSideApply,
+    validate_server_side_apply,
 )
 from kpops.component_handlers.helm.utils import (
     create_helm_name_override,
@@ -78,6 +80,8 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     :param version: Helm chart version, defaults to None
     :param values: Helm app values
     :param timeout: Timeout for Helm operations to finish
+    :param server_side: Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config
+    :param force_conflicts: Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config
     """
 
     repo_config: Annotated[SkipGenerate[HelmRepoConfig | None], Section.ARTIFACT] = None
@@ -86,6 +90,8 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     )
     version: Annotated[str | None, Section.ARTIFACT] = None
     timeout: Annotated[str | None, Section.ARTIFACT] = None
+    server_side: Annotated[ServerSideApply | None, Section.ARTIFACT] = None
+    force_conflicts: Annotated[bool | None, Section.ARTIFACT] = None
     values: V
 
     _wait_for_jobs: ClassVar[bool] = False
@@ -94,6 +100,27 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     def helm_repo_config(self) -> HelmRepoConfig | None:
         """Helm chart repo configuration used for Helm operations."""
         return self.repo_config
+
+    @override
+    def _validate_custom(self) -> None:
+        super()._validate_custom()
+        validate_server_side_apply(
+            server_side=self._resolved_server_side,
+            force_conflicts=self._resolved_force_conflicts,
+            force_replace=get_config().helm_config.force_replace,
+        )
+
+    @property
+    def _resolved_server_side(self) -> ServerSideApply:
+        if self.server_side is not None:
+            return self.server_side
+        return get_config().helm_config.server_side
+
+    @property
+    def _resolved_force_conflicts(self) -> bool:
+        if self.force_conflicts is not None:
+            return self.force_conflicts
+        return get_config().helm_config.force_conflicts
 
     @cached_property
     def _helm(self) -> Helm:
@@ -183,6 +210,8 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
             force=helm_config.force_replace,
             timeout=self.timeout or helm_config.timeout or DEFAULT_HELM_TIMEOUT,
             wait_for_jobs=self._wait_for_jobs,
+            server_side=self._resolved_server_side,
+            force_conflicts=self._resolved_force_conflicts,
         )
 
     @override
