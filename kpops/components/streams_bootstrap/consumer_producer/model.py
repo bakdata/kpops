@@ -1,3 +1,5 @@
+from pydantic.json_schema import SkipJsonSchema
+
 from kpops.components.common.topic import KafkaTopicStr
 from kpops.components.streams_bootstrap.consumer.model import (
     BaseConsumerAppValues,
@@ -12,7 +14,7 @@ class ConsumerProducerConfig(ConsumerConfig):
     :param delete_output: Whether the output topics with their associated schemas and the consumer group should be deleted during the cleanup, defaults to None
     """
 
-    error_topic: KafkaTopicStr | None = None
+    error_topic: SkipJsonSchema[KafkaTopicStr | None] = None
     delete_output: bool | None = None
 
 

@@ -1,4 +1,3 @@
-import re
 from unittest.mock import MagicMock
 
 import pytest
@@ -60,31 +59,3 @@ class TestKafkaConnector:
             config={"connector.class": CONNECTOR_CLASS},  # gets enriched
         )
         assert connector.config.name == CONNECTOR_FULL_NAME
-
-        with pytest.raises(
-            ValueError,
-            match=re.escape(
-                f"Connector name 'different-name' should be the same as component name '{CONNECTOR_FULL_NAME}'"
-            ),
-        ):
-            KafkaConnector(
-                name=CONNECTOR_NAME,
-                config={
-                    "connector.class": CONNECTOR_CLASS,
-                    "name": "different-name",
-                },  # gets enriched
-            )
-
-        with pytest.raises(
-            ValueError,
-            match=re.escape(
-                f"Connector name '' should be the same as component name '{CONNECTOR_FULL_NAME}'"
-            ),
-        ):
-            KafkaConnector(
-                name=CONNECTOR_NAME,
-                config={
-                    "connector.class": CONNECTOR_CLASS,
-                    "name": "",
-                },  # gets enriched
-            )

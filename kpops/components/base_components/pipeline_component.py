@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC
 from collections.abc import Iterator
-from typing import Annotated, Any, ClassVar
+from typing import Annotated, Any, ClassVar, LiteralString
 
 import pydantic
 from pydantic import (
@@ -19,6 +19,8 @@ from kpops.components.base_components.section import Section, section_sort_key
 from kpops.components.common.topic import KafkaTopic
 from kpops.manifests.kubernetes import KubernetesManifest
 from kpops.utils.pydantic import exclude_by_value
+
+DERIVED_FROM_NAME: LiteralString = "KPOps derives this key from `prefix` and `name`"
 
 
 class PipelineComponent(BaseDefaultsComponent, ABC):
