@@ -425,6 +425,7 @@ class PipelineGenerator:
         :param component_class: Type of pipeline component
         :param component_data: Arguments for instantiation of pipeline component
         """
+        component_class.reject_derived_keys(component_data)
         component = component_class(**component_data)
         component = self._enrich_component_with_env(component)
         # if component is disabled then we skip it
@@ -469,6 +470,7 @@ class PipelineGenerator:
         env_component = self.env_components_index.get(component.name)
         if not env_component:
             return component
+        component.reject_derived_keys(env_component)
         env_component_as_dict = update_nested_pair(
             env_component,
             component.model_dump(mode="json", by_alias=True),

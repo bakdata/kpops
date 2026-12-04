@@ -1,0 +1,5 @@
+- type: kafka-sink-connector
+  name: connector
+  config:
+    connector.class: com.example.SinkConnector
+    topics.regex: input-.*

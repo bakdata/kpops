@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import Annotated, Any, override
+from typing import Annotated, Any, LiteralString, override
 
 import structlog
 from pydantic import ValidationInfo, field_validator
@@ -13,9 +13,14 @@ from kpops.component_handlers.kafka_connect.model import (
     KafkaSinkConnectorConfig,
     KafkaSourceConnectorConfig,
 )
-from kpops.components.base_components.kafka_app import ConsumesTopics, ProducesTopics
+from kpops.components.base_components.kafka_app import (
+    DERIVED_FROM_TOPIC_SECTIONS,
+    ConsumesTopics,
+    ProducesTopics,
+)
 from kpops.components.base_components.section import Section
 from kpops.components.common.topic import KafkaTopic
+from kpops.utils.pydantic import to_dot
 
 log = structlog.get_logger("KafkaConnector")
 
@@ -89,6 +94,22 @@ class KafkaSourceConnector(KafkaConnector[KafkaSourceConnectorConfig]):
 
 class KafkaSinkConnector(ConsumesTopics, KafkaConnector[KafkaSinkConnectorConfig]):
     """Kafka sink connector model."""
+
+    @classmethod
+    @override
+    def derived_keys(cls) -> dict[tuple[str, ...], LiteralString]:
+        return {
+            **super().derived_keys(),
+            **{
+                ("config", key): DERIVED_FROM_TOPIC_SECTIONS
+                for field in (
+                    "topics",
+                    "topics_regex",
+                    "errors_deadletterqueue_topic_name",
+                )
+                for key in (field, to_dot(field))
+            },
+        }
 
     @property
     @override

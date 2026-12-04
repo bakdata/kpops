@@ -74,6 +74,17 @@ def serialize_labeled_output_topics(
     return {label: topic.name for label, topic in labeled_output_topics.items()}
 
 
+KAFKA_TOPIC_FIELDS = (
+    "input_topics",
+    "labeled_input_topics",
+    "input_pattern",
+    "labeled_input_patterns",
+    "output_topic",
+    "labeled_output_topics",
+    "error_topic",
+)
+
+
 class KafkaConfig(SerializeAsOptionalModel, CamelCaseConfigModel, DescConfigModel):
     """Kafka Streams config.
 
