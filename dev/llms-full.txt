@@ -780,11 +780,19 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >   repo_config:
 >     repository_name: bakdata-streams-bootstrap # required
 >     url: https://bakdata.github.io/streams-bootstrap/ # required
->     repo_auth_flags:
+>     repo_auth:
 >       username: user
 >       password: pass
 >       ca_file: /home/user/path/to/ca-file
 >       insecure_skip_tls_verify: false
+>   # Helm options for `helm upgrade --install` (optional)
+>   # Set them for all components under `helm-app` in defaults.yaml
+>   helm_config:
+>     create_namespace: false
+>     timeout: 5m0s
+>     force_replace: false
+>     server_side: auto # true, false or auto, requires Helm 4.0.5 or later unless auto
+>     force_conflicts: false # requires Helm 4.0.5 or later
 >   version: "2.12.0" # Helm chart version
 >   # Allowed configs:
 >   # https://github.com/bakdata/streams-bootstrap/tree/master/charts/consumer-app
@@ -943,11 +951,19 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >   repo_config:
 >     repository_name: bakdata-streams-bootstrap # required
 >     url: https://bakdata.github.io/streams-bootstrap/ # required
->     repo_auth_flags:
+>     repo_auth:
 >       username: user
 >       password: pass
 >       ca_file: /home/user/path/to/ca-file
 >       insecure_skip_tls_verify: false
+>   # Helm options for `helm upgrade --install` (optional)
+>   # Set them for all components under `helm-app` in defaults.yaml
+>   helm_config:
+>     create_namespace: false
+>     timeout: 5m0s
+>     force_replace: false
+>     server_side: auto # true, false or auto, requires Helm 4.0.5 or later unless auto
+>     force_conflicts: false # requires Helm 4.0.5 or later
 >   version: "2.12.0" # Helm chart version
 >   # Allowed configs:
 >   # https://github.com/bakdata/streams-bootstrap/tree/master/charts/consumerproducer-app
@@ -1076,11 +1092,19 @@ Can be used to deploy any app in Kubernetes using Helm, for example, a REST serv
 >   repo_config:
 >     repository_name: bakdata-streams-bootstrap # required
 >     url: https://bakdata.github.io/streams-bootstrap/ # required
->     repo_auth_flags:
+>     repo_auth:
 >       username: user
 >       password: pass
 >       ca_file: /home/user/path/to/ca-file
 >       insecure_skip_tls_verify: false
+>   # Helm options for `helm upgrade --install` (optional)
+>   # Set them for all components under `helm-app` in defaults.yaml
+>   helm_config:
+>     create_namespace: false
+>     timeout: 5m0s
+>     force_replace: false
+>     server_side: auto # true, false or auto, requires Helm 4.0.5 or later unless auto
+>     force_conflicts: false # requires Helm 4.0.5 or later
 >   version: "1.0.0" # Helm chart version
 >   values: # required
 >     image: exampleImage # Example
@@ -1353,11 +1377,19 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >   repo_config:
 >     repository_name: bakdata-streams-bootstrap # required
 >     url: https://bakdata.github.io/streams-bootstrap/ # required
->     repo_auth_flags:
+>     repo_auth:
 >       username: user
 >       password: pass
 >       ca_file: /home/user/path/to/ca-file
 >       insecure_skip_tls_verify: false
+>   # Helm options for `helm upgrade --install` (optional)
+>   # Set them for all components under `helm-app` in defaults.yaml
+>   helm_config:
+>     create_namespace: false
+>     timeout: 5m0s
+>     force_replace: false
+>     server_side: auto # true, false or auto, requires Helm 4.0.5 or later unless auto
+>     force_conflicts: false # requires Helm 4.0.5 or later
 >   version: "2.12.0" # Helm chart version
 >   # Allowed configs:
 >   # https://github.com/bakdata/streams-bootstrap/tree/master/charts/producer-app
@@ -1462,11 +1494,19 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >   repo_config:
 >     repository_name: bakdata-streams-bootstrap # required
 >     url: https://bakdata.github.io/streams-bootstrap/ # required
->     repo_auth_flags:
+>     repo_auth:
 >       username: user
 >       password: pass
 >       ca_file: /home/user/path/to/ca-file
 >       insecure_skip_tls_verify: false
+>   # Helm options for `helm upgrade --install` (optional)
+>   # Set them for all components under `helm-app` in defaults.yaml
+>   helm_config:
+>     create_namespace: false
+>     timeout: 5m0s
+>     force_replace: false
+>     server_side: auto # true, false or auto, requires Helm 4.0.5 or later unless auto
+>     force_conflicts: false # requires Helm 4.0.5 or later
 >   version: "2.12.0" # Helm chart version
 >   # No arbitrary keys are allowed under `app` here
 >   # Allowed configs:
@@ -1641,11 +1681,9 @@ To learn about any of the available settings, take a look at the example below.
 > kafka_connect:
 >   # Address of Kafka Connect.
 >   url: "http://localhost:8083"
-> # Flag for `helm upgrade --install`.
-> # Create the release namespace if not present.
-> create_namespace: false
-> # Global flags for Helm.
-> helm_config:
+> # Global Helm configuration. Set the options for deploying a release in
+> # `helm_config` of the `helm-app` component defaults.
+> helm:
 >   # Name of kubeconfig context (`--kube-context`)
 >   context: name
 >   # Run Helm in Debug mode.
@@ -2114,14 +2152,9 @@ These variables take precedence over the settings in `config.yaml`. Variables ma
 | KPOPS\_KAFKA\_REST\_\_TIMEOUT | 30 | False | Operation timeout in seconds. | kafka\_rest.timeout |
 | KPOPS\_KAFKA\_CONNECT\_\_URL | http://localhost:8083/ | False | Address of Kafka Connect. | kafka\_connect.url |
 | KPOPS\_KAFKA\_CONNECT\_\_TIMEOUT | 30 | False | Operation timeout in seconds. | kafka\_connect.timeout |
-| KPOPS\_CREATE\_NAMESPACE | False | False | Flag for `helm upgrade --install`. Create the release namespace if not present. | create\_namespace |
-| KPOPS\_HELM\_CONFIG\_\_CONTEXT |  | False | Name of kubeconfig context (`--kube-context`) | helm\_config.context |
-| KPOPS\_HELM\_CONFIG\_\_DEBUG | False | False | Run Helm in Debug mode | helm\_config.debug |
-| KPOPS\_HELM\_CONFIG\_\_API\_VERSION |  | False | Kubernetes API version used for `Capabilities.APIVersions` | helm\_config.api\_version |
-| KPOPS\_HELM\_CONFIG\_\_TIMEOUT |  | False | Helm flag --timeout. Duration to wait for any individual Kubernetes operation | helm\_config.timeout |
-| KPOPS\_HELM\_CONFIG\_\_FORCE\_REPLACE | False | False | Helm flag --force-replace. Forces resource updates by replacement | helm\_config.force\_replace |
-| KPOPS\_HELM\_CONFIG\_\_SERVER\_SIDE | auto | False | Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases | helm\_config.server\_side |
-| KPOPS\_HELM\_CONFIG\_\_FORCE\_CONFLICTS | False | False | Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server- side apply overwrites fields managed by other tools | helm\_config.force\_conflicts |
+| KPOPS\_HELM\_\_CONTEXT |  | False | Name of kubeconfig context (`--kube-context`) | helm.context |
+| KPOPS\_HELM\_\_DEBUG | False | False | Run Helm in Debug mode | helm.debug |
+| KPOPS\_HELM\_\_API\_VERSION |  | False | Kubernetes API version used for `Capabilities.APIVersions` | helm.api\_version |
 | KPOPS\_RETAIN\_CLEAN\_JOBS | False | False | Whether to retain clean up jobs in the cluster or uninstall the, after completion. | retain\_clean\_jobs |
 | KPOPS\_STRIMZI\_TOPIC |  | False | Configuration for Strimzi Kafka Topics. | strimzi\_topic |
 | KPOPS\_OPERATION\_MODE | managed | False | The operation mode of KPOps (managed, manifest, argo). | operation\_mode |
@@ -2173,35 +2206,15 @@ These variables take precedence over the settings in `config.yaml`. Variables ma
 > # kafka_connect.timeout
 > # Operation timeout in seconds.
 > KPOPS_KAFKA_CONNECT__TIMEOUT=30
-> # create_namespace
-> # Flag for `helm upgrade --install`. Create the release namespace if
-> # not present.
-> KPOPS_CREATE_NAMESPACE=False
-> # helm_config.context
+> # helm.context
 > # Name of kubeconfig context (`--kube-context`)
-> KPOPS_HELM_CONFIG__CONTEXT # No default value, not required
-> # helm_config.debug
+> KPOPS_HELM__CONTEXT # No default value, not required
+> # helm.debug
 > # Run Helm in Debug mode
-> KPOPS_HELM_CONFIG__DEBUG=False
-> # helm_config.api_version
+> KPOPS_HELM__DEBUG=False
+> # helm.api_version
 > # Kubernetes API version used for `Capabilities.APIVersions`
-> KPOPS_HELM_CONFIG__API_VERSION # No default value, not required
-> # helm_config.timeout
-> # Helm flag --timeout. Duration to wait for any individual Kubernetes
-> # operation
-> KPOPS_HELM_CONFIG__TIMEOUT # No default value, not required
-> # helm_config.force_replace
-> # Helm flag --force-replace. Forces resource updates by replacement
-> KPOPS_HELM_CONFIG__FORCE_REPLACE=False
-> # helm_config.server_side
-> # Helm flag --server-side (requires Helm 4.0.5 or later). Apply
-> # changes on the server instead of the client. `auto` keeps the method
-> # of the previous release and uses server-side apply for new releases
-> KPOPS_HELM_CONFIG__SERVER_SIDE=auto
-> # helm_config.force_conflicts
-> # Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server-
-> # side apply overwrites fields managed by other tools
-> KPOPS_HELM_CONFIG__FORCE_CONFLICTS=False
+> KPOPS_HELM__API_VERSION # No default value, not required
 > # retain_clean_jobs
 > # Whether to retain clean up jobs in the cluster or uninstall the,
 > # after completion.
@@ -3146,6 +3159,63 @@ class MyApp(HelmApp):
 
 # Migrate from V13 to V14
 
+## Helm options for deploying are set on the component
+
+The options for `helm upgrade --install` are now set in `helm_config` of each Helm component: `create_namespace`, `timeout`, `force_replace`, `server_side` and `force_conflicts`. Set them for all components under `helm-app` in `defaults.yaml`. A component can override single options, the others keep their default.
+
+The global Helm options `context`, `debug` and `api_version` stay in `config.yaml`. Their key is renamed from `helm_config` to `helm`.
+
+#### config.yaml
+
+```diff
+- create_namespace: true
+- helm_config:
++ helm:
+    context: my-context
+-   timeout: 10m
+-   force_replace: true
+```
+
+#### defaults.yaml
+
+```diff
+  helm-app:
+-   timeout: 10m
++   helm_config:
++     create_namespace: true
++     timeout: 10m
++     force_replace: true
+```
+
+#### pipeline.yaml
+
+```diff
+  - type: streams-app
+    name: slow-app
+-   timeout: 30m
++   helm_config:
++     timeout: 30m
+```
+
+Rename the environment variables `KPOPS_HELM_CONFIG__CONTEXT`, `KPOPS_HELM_CONFIG__DEBUG` and `KPOPS_HELM_CONFIG__API_VERSION` to `KPOPS_HELM__CONTEXT`, `KPOPS_HELM__DEBUG` and `KPOPS_HELM__API_VERSION`. The other options cannot be set with environment variables anymore. Use a placeholder in `defaults.yaml` instead, e.g. `timeout: ${HELM_TIMEOUT}`.
+
+KPOps fails with an error if `config.yaml`, a dotenv file or the environment still sets `helm_config`, `create_namespace`, `KPOPS_HELM_CONFIG__*` or `KPOPS_CREATE_NAMESPACE`.
+
+KPOps now rejects unknown keys in `config.yaml`, `helm`, `helm_config`, `repo_config` and `repo_config.repo_auth` instead of ignoring them.
+
+## `repo_auth_flags` is renamed to `repo_auth`
+
+#### defaults.yaml or pipeline.yaml
+
+```diff
+  repo_config:
+    repository_name: my-repo
+    url: https://example.com/charts
+-   repo_auth_flags:
++   repo_auth:
+      username: user
+```
+
 ## Helm flags are split by command
 
 This change only affects custom components written in Python. Pipelines, `defaults.yaml` and `config.yaml` need no changes.
@@ -3159,17 +3229,18 @@ Search your Python code for `HelmFlags`, `helm_flags`, `HelmUpgradeInstallFlags`
 Now each command has its own flags class. Flags that every command uses are defined in the new class `HelmChartFlags`:
 
 - `HelmChartFlags` has the fields to find and render the chart: `repo_auth`, `version` and `set_file`.
-- `HelmUpgradeInstallFlags` has the fields `chart_flags`, `create_namespace`, `force`, `timeout`, `wait` and `wait_for_jobs`.
+- `HelmUpgradeInstallFlags` has the fields `chart_flags`, `create_namespace`, `force_replace`, `timeout`, `wait`, `wait_for_jobs`, `server_side` and `force_conflicts`.
 - `HelmTemplateFlags` has the fields `chart_flags` and `api_version`.
 
-`HelmFlags` and `HelmApp.helm_flags` have been removed.
+`HelmFlags`, `HelmApp.helm_flags` and `HelmApp.print_helm_diff` have been removed.
 
 | Before (`HelmFlags`) | Now |
 | --- | --- |
 | `HelmApp.helm_flags` | `HelmApp.chart_flags` or `HelmApp.deploy_flags` |
 | `username`, `password`, `ca_file`, `cert_file`, `insecure_skip_tls_verify` | `HelmChartFlags.repo_auth.<name>` |
 | `version`, `set_file` | `HelmChartFlags.<name>` |
-| `create_namespace`, `force`, `timeout`, `wait`, `wait_for_jobs` | `HelmUpgradeInstallFlags.<name>` |
+| `force` | `HelmUpgradeInstallFlags.force_replace` |
+| `create_namespace`, `timeout`, `wait`, `wait_for_jobs` | `HelmUpgradeInstallFlags.<name>` |
 
 ### Override `chart_flags` instead of `helm_flags`
 

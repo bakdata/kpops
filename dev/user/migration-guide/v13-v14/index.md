@@ -1,5 +1,62 @@
 # Migrate from V13 to V14
 
+## Helm options for deploying are set on the component
+
+The options for `helm upgrade --install` are now set in `helm_config` of each Helm component: `create_namespace`, `timeout`, `force_replace`, `server_side` and `force_conflicts`. Set them for all components under `helm-app` in `defaults.yaml`. A component can override single options, the others keep their default.
+
+The global Helm options `context`, `debug` and `api_version` stay in `config.yaml`. Their key is renamed from `helm_config` to `helm`.
+
+#### config.yaml
+
+```diff
+- create_namespace: true
+- helm_config:
++ helm:
+    context: my-context
+-   timeout: 10m
+-   force_replace: true
+```
+
+#### defaults.yaml
+
+```diff
+  helm-app:
+-   timeout: 10m
++   helm_config:
++     create_namespace: true
++     timeout: 10m
++     force_replace: true
+```
+
+#### pipeline.yaml
+
+```diff
+  - type: streams-app
+    name: slow-app
+-   timeout: 30m
++   helm_config:
++     timeout: 30m
+```
+
+Rename the environment variables `KPOPS_HELM_CONFIG__CONTEXT`, `KPOPS_HELM_CONFIG__DEBUG` and `KPOPS_HELM_CONFIG__API_VERSION` to `KPOPS_HELM__CONTEXT`, `KPOPS_HELM__DEBUG` and `KPOPS_HELM__API_VERSION`. The other options cannot be set with environment variables anymore. Use a placeholder in `defaults.yaml` instead, e.g. `timeout: ${HELM_TIMEOUT}`.
+
+KPOps fails with an error if `config.yaml`, a dotenv file or the environment still sets `helm_config`, `create_namespace`, `KPOPS_HELM_CONFIG__*` or `KPOPS_CREATE_NAMESPACE`.
+
+KPOps now rejects unknown keys in `config.yaml`, `helm`, `helm_config`, `repo_config` and `repo_config.repo_auth` instead of ignoring them.
+
+## `repo_auth_flags` is renamed to `repo_auth`
+
+#### defaults.yaml or pipeline.yaml
+
+```diff
+  repo_config:
+    repository_name: my-repo
+    url: https://example.com/charts
+-   repo_auth_flags:
++   repo_auth:
+      username: user
+```
+
 ## Helm flags are split by command
 
 This change only affects custom components written in Python. Pipelines, `defaults.yaml` and `config.yaml` need no changes.
@@ -13,17 +70,18 @@ Search your Python code for `HelmFlags`, `helm_flags`, `HelmUpgradeInstallFlags`
 Now each command has its own flags class. Flags that every command uses are defined in the new class `HelmChartFlags`:
 
 - `HelmChartFlags` has the fields to find and render the chart: `repo_auth`, `version` and `set_file`.
-- `HelmUpgradeInstallFlags` has the fields `chart_flags`, `create_namespace`, `force`, `timeout`, `wait` and `wait_for_jobs`.
+- `HelmUpgradeInstallFlags` has the fields `chart_flags`, `create_namespace`, `force_replace`, `timeout`, `wait`, `wait_for_jobs`, `server_side` and `force_conflicts`.
 - `HelmTemplateFlags` has the fields `chart_flags` and `api_version`.
 
-`HelmFlags` and `HelmApp.helm_flags` have been removed.
+`HelmFlags`, `HelmApp.helm_flags` and `HelmApp.print_helm_diff` have been removed.
 
 | Before (`HelmFlags`) | Now |
 | --- | --- |
 | `HelmApp.helm_flags` | `HelmApp.chart_flags` or `HelmApp.deploy_flags` |
 | `username`, `password`, `ca_file`, `cert_file`, `insecure_skip_tls_verify` | `HelmChartFlags.repo_auth.<name>` |
 | `version`, `set_file` | `HelmChartFlags.<name>` |
-| `create_namespace`, `force`, `timeout`, `wait`, `wait_for_jobs` | `HelmUpgradeInstallFlags.<name>` |
+| `force` | `HelmUpgradeInstallFlags.force_replace` |
+| `create_namespace`, `timeout`, `wait`, `wait_for_jobs` | `HelmUpgradeInstallFlags.<name>` |
 
 ### Override `chart_flags` instead of `helm_flags`
 

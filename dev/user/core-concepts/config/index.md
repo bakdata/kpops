@@ -38,11 +38,9 @@ To learn about any of the available settings, take a look at the example below.
 > kafka_connect:
 >   # Address of Kafka Connect.
 >   url: "http://localhost:8083"
-> # Flag for `helm upgrade --install`.
-> # Create the release namespace if not present.
-> create_namespace: false
-> # Global flags for Helm.
-> helm_config:
+> # Global Helm configuration. Set the options for deploying a release in
+> # `helm_config` of the `helm-app` component defaults.
+> helm:
 >   # Name of kubeconfig context (`--kube-context`)
 >   context: name
 >   # Run Helm in Debug mode.

@@ -2418,60 +2418,25 @@
 <td>kafka_connect.timeout</td>
 </tr>
 <tr>
-<td>KPOPS_CREATE_NAMESPACE</td>
-<td>False</td>
-<td>False</td>
-<td>Flag for <code>helm upgrade --install</code>. Create the release namespace if not present.</td>
-<td>create_namespace</td>
-</tr>
-<tr>
-<td>KPOPS_HELM_CONFIG__CONTEXT</td>
+<td>KPOPS_HELM__CONTEXT</td>
 <td></td>
 <td>False</td>
 <td>Name of kubeconfig context (<code>--kube-context</code>)</td>
-<td>helm_config.context</td>
+<td>helm.context</td>
 </tr>
 <tr>
-<td>KPOPS_HELM_CONFIG__DEBUG</td>
+<td>KPOPS_HELM__DEBUG</td>
 <td>False</td>
 <td>False</td>
 <td>Run Helm in Debug mode</td>
-<td>helm_config.debug</td>
+<td>helm.debug</td>
 </tr>
 <tr>
-<td>KPOPS_HELM_CONFIG__API_VERSION</td>
+<td>KPOPS_HELM__API_VERSION</td>
 <td></td>
 <td>False</td>
 <td>Kubernetes API version used for <code>Capabilities.APIVersions</code></td>
-<td>helm_config.api_version</td>
-</tr>
-<tr>
-<td>KPOPS_HELM_CONFIG__TIMEOUT</td>
-<td></td>
-<td>False</td>
-<td>Helm flag --timeout. Duration to wait for any individual Kubernetes operation</td>
-<td>helm_config.timeout</td>
-</tr>
-<tr>
-<td>KPOPS_HELM_CONFIG__FORCE_REPLACE</td>
-<td>False</td>
-<td>False</td>
-<td>Helm flag --force-replace. Forces resource updates by replacement</td>
-<td>helm_config.force_replace</td>
-</tr>
-<tr>
-<td>KPOPS_HELM_CONFIG__SERVER_SIDE</td>
-<td>auto</td>
-<td>False</td>
-<td>Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. <code>auto</code> keeps the method of the previous release and uses server-side apply for new releases</td>
-<td>helm_config.server_side</td>
-</tr>
-<tr>
-<td>KPOPS_HELM_CONFIG__FORCE_CONFLICTS</td>
-<td>False</td>
-<td>False</td>
-<td>Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server- side apply overwrites fields managed by other tools</td>
-<td>helm_config.force_conflicts</td>
+<td>helm.api_version</td>
 </tr>
 <tr>
 <td>KPOPS_RETAIN_CLEAN_JOBS</td>
