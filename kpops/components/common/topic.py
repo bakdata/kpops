@@ -129,7 +129,7 @@ class TopicConfig(DescConfigModel):
     :param partitions_count: Number of partitions into which the topic is divided
     :param replication_factor: Replication factor of the topic
     :param configs: Topic configs
-    :param label: Custom identifier belonging to one or multiple topics, provide only if `type` is `extra`
+    :param label: Custom identifier belonging to one or multiple topics, provide only if `type` is undefined
     """
 
     type: OutputTopicTypes | None = Field(default=None, title="Topic type")

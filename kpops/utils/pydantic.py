@@ -267,6 +267,9 @@ class YamlConfigSettingsSource(PydanticBaseSettingsSource):
             )
             if field_value is not None:
                 d[field_key] = field_value
+        for key, value in self.config.items():
+            if key not in self.settings_cls.model_fields:
+                d[key] = value
         return d
 
 
