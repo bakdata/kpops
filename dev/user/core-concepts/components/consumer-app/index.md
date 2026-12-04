@@ -69,19 +69,6 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >       bootstrapServers: ${config.kafka_brokers}
 >       schemaRegistryUrl: ${config.schema_registry.url}
 >       groupId: consumer-group-id
->       inputTopics:
->         - topic1
->         - topic2
->       inputPattern: input-pattern
->       labeledInputTopics:
->         input_role1:
->           - input_topic1
->           - input_topic2
->         input_role2:
->           - input_topic3
->           - input_topic4
->       labeledInputPatterns:
->         pattern_role1: input_pattern1
 >       config:
 >         my.consumer.config: my.value
 >     nameOverride: override-with-this-name # kafka-app-specific
