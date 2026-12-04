@@ -202,7 +202,7 @@ def test_custom_diamond_values() -> None:
         namespace="test-namespace",
         values=ProducerAppValues(image="registry/producer", kafka=ProducerConfig()),
         enrich=False,
-        validate=False,
+        validate_=False,
     )
     assert isinstance(component.values, ProducerAppValues)
     assert component.runs_on_spot is False
@@ -225,7 +225,7 @@ def test_unsupported_topic_section_is_rejected(
 ) -> None:
     with pytest.raises(
         ValidationError,
-        match=rf"does not support the `{section}` section",
+        match=rf"{section}\n  Extra inputs are not permitted",
     ):
         component(name="test", enrich=False, **{section: {"topics": {"topic": {}}}})
 

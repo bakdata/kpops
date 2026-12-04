@@ -1096,13 +1096,13 @@ class TestStreamsApp:
         mock_list_pvcs: MagicMock,
     ) -> None:
         # actual component
-        mocker.patch.object(stateful_streams_app, "destroy")
+        mocker.patch.object(type(stateful_streams_app), "destroy")
 
         cleaner = stateful_streams_app._cleaner
         assert isinstance(cleaner, StreamsAppCleaner)
 
-        mocker.patch.object(cleaner, "destroy")
-        mocker.patch.object(cleaner, "deploy")
+        mocker.patch.object(type(cleaner), "destroy")
+        mocker.patch.object(type(cleaner), "deploy")
 
         dry_run = True
         with capture_logs() as cap_logs:

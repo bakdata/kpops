@@ -41,7 +41,5 @@
     labels:
       label-a: a
       label-b: b
-  my_extra_a: a
-  my_extra_b: b
   helm_release_name: app
   helm_name_override: app
