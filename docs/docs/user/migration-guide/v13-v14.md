@@ -44,6 +44,28 @@ KPOps fails with an error if `config.yaml`, a dotenv file or the environment sti
 
 KPOps now rejects unknown keys in `config.yaml`, `helm`, `helm_config`, `repo_config` and `repo_config.repo_auth` instead of ignoring them.
 
+## Components reject unknown keys
+
+Before, KPOps kept unknown keys on a component and printed them in the output of `kpops generate`. Now it fails with `Extra inputs are not permitted`. This applies to `pipeline.yaml` and `defaults.yaml`. Free-form sections such as `values` and the connector `config` still accept any key.
+
+Remove keys that no component field uses, for example misspelled keys or fields that were removed in earlier versions. Custom components must declare their fields.
+
+If you used an unknown key only as a variable for `${component.<key>}`, use an environment variable instead.
+
+#### pipeline.yaml
+
+```diff
+  - type: streams-app
+    name: app
+-   partitions: 3
+    to:
+      topics:
+        output:
+          type: output
+-         partitions_count: ${component.partitions}
++         partitions_count: ${PARTITIONS}
+```
+
 ## `repo_auth_flags` is renamed to `repo_auth`
 
 #### defaults.yaml or pipeline.yaml

@@ -228,17 +228,6 @@ class TestHelmApp:
                 }
             )
 
-    def test_should_reject_component_timeout(self, app_values: HelmAppValues) -> None:
-        with pytest.raises(ValidationError, match=r"helm_config\.timeout"):
-            HelmApp.model_validate(
-                {
-                    "name": "test-helm-app",
-                    "values": app_values,
-                    "namespace": "test-namespace",
-                    "timeout": "10m",
-                }
-            )
-
     def test_should_not_share_repo_auth_with_repo_config(
         self, helm_app: HelmApp
     ) -> None:

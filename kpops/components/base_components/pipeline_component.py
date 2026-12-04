@@ -39,7 +39,7 @@ class PipelineComponent(BaseDefaultsComponent, ABC):
     prefix: Annotated[str, Section.IDENTITY] = "${pipeline.name}-"
 
     model_config: ClassVar[ConfigDict] = ConfigDict(
-        extra="allow", use_enum_values=False
+        extra="forbid", use_enum_values=False
     )
 
     @pydantic.model_serializer(mode="wrap", when_used="always")
@@ -63,16 +63,15 @@ class PipelineComponent(BaseDefaultsComponent, ABC):
 
     @pydantic.model_validator(mode="before")
     @classmethod
-    def reject_unsupported_topic_sections(cls, data: Any) -> Any:
+    def drop_computed_fields(cls, data: Any) -> Any:
         if isinstance(data, dict):
-            for key, field_name in (
-                ("from", "from_"),
-                ("from_", "from_"),
-                ("to", "to"),
-            ):
-                if data.get(key) is not None and field_name not in cls.model_fields:
-                    msg = f"Component type '{cls.type}' does not support the `{key.rstrip('_')}` section."
-                    raise ValueError(msg)
+            computed = {
+                key
+                for name, field in cls.model_computed_fields.items()
+                for key in (name, field.alias)
+                if key is not None
+            }
+            return {key: value for key, value in data.items() if key not in computed}
         return data
 
     def _apply_topic_sections(self) -> None:
