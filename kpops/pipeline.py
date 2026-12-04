@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -23,7 +24,12 @@ from kpops.core.exception import KpopsException, ParsingException, ValidationErr
 from kpops.core.registry import Registry
 from kpops.utils.dict_ops import update_nested_pair
 from kpops.utils.environment import ENV, PIPELINE_PATH
-from kpops.utils.logging import log_action, log_kpops_exception
+from kpops.utils.logging import (
+    component_context,
+    log_action,
+    log_kpops_exception,
+    pipeline_context,
+)
 from kpops.utils.yaml import CustomSafeDumper, load_yaml_file
 
 if TYPE_CHECKING:
@@ -42,7 +48,7 @@ type ComponentFilterPredicate = Callable[[PipelineComponent], bool]
 async def _run_component(
     action: str, component: PipelineComponent, operation: Awaitable[None]
 ) -> None:
-    with structlog.contextvars.bound_contextvars(component_name=component.name):
+    with component_context(component.name):
         log_action(action)
         try:
             await operation
@@ -213,11 +219,9 @@ class Pipeline:
         self,
         component_action: Callable[[PipelineComponent], tuple[KubernetesManifest, ...]],
     ) -> Iterator[tuple[KubernetesManifest, ...]]:
-        with structlog.contextvars.bound_contextvars(pipeline=self.name):
+        with pipeline_context(self.name):
             for component in self.components:
-                with structlog.contextvars.bound_contextvars(
-                    component_name=component.name
-                ):
+                with component_context(component.name):
                     yield component_action(component)
 
     def manifest_deploy(self) -> Iterator[tuple[KubernetesManifest, ...]]:
@@ -242,7 +246,7 @@ class Pipeline:
         async def runner(component: PipelineComponent) -> None:
             await _run_component(action_name, component, component_action(component))
 
-        with structlog.contextvars.bound_contextvars(pipeline=self.name):
+        with pipeline_context(self.name):
             if parallel:
                 await self.build_execution_graph(runner, reverse=reverse)
             else:
@@ -373,7 +377,8 @@ class PipelineGenerator:
                 msg = f"The pipeline definition {env_file} should contain a list of components"
                 raise TypeError(msg)
 
-        return self._parse(main_content, env_content)
+        with pipeline_context(self.pipeline.name):
+            return self._parse(main_content, env_content)
 
     def _parse(
         self,
@@ -395,25 +400,28 @@ class PipelineGenerator:
         """Instantiate, enrich and inflate a list of components.
 
         :param components: List of components
-        :raises ValueError: Every component must have a type defined
+        :raises ParsingException: Every component must have a type defined
         :raises ParsingException: Error enriching component
         :raises ParsingException: All undefined exceptions
         """
         for component_data in components:
-            try:
+            name = component_data.get("name")
+            with (
+                component_context(str(name))
+                if name is not None
+                else contextlib.nullcontext()
+            ):
                 try:
                     component_type: str = component_data["type"]
-                except KeyError as ke:
+                except KeyError:
                     msg = "Every component must have a type defined, this component does not have one."
-                    raise ValueError(msg) from ke
-                component_class = self.registry[component_type]
-                self._apply_component(component_class, component_data)
-            except Exception as ex:
-                if "name" in component_data:
-                    msg = f"Error enriching {component_data['type']} component {component_data['name']}"
+                    raise ParsingException(msg) from None
+                try:
+                    component_class = self.registry[component_type]
+                    self._apply_component(component_class, component_data)
+                except Exception as ex:
+                    msg = f"Failed to enrich {component_type} component"
                     raise ParsingException(msg) from ex
-                else:
-                    raise ParsingException from ex
 
     def _apply_component(
         self, component_class: type[PipelineComponent], component_data: dict[str, Any]
