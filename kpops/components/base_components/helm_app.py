@@ -92,18 +92,6 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
 
     _wait_for_jobs: ClassVar[bool] = False
 
-    @pydantic.model_validator(mode="before")
-    @classmethod
-    def reject_timeout(cls, data: Any) -> Any:
-        if (
-            isinstance(data, dict)
-            and "timeout" in data
-            and "timeout" not in cls.model_fields
-        ):
-            msg = "`timeout` has moved to `helm_config.timeout` of the component."
-            raise ValueError(msg)
-        return data
-
     @property
     def helm_repo_config(self) -> HelmRepoConfig | None:
         """Helm chart repo configuration used for Helm operations."""
