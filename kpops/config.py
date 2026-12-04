@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
-from typing import ClassVar, override
+from typing import Any, ClassVar, override
 
 import pydantic
 import structlog
@@ -141,13 +142,9 @@ class KpopsConfig(BaseSettings):
         default=KafkaConnectConfig(),
         description=describe_object(KafkaConnectConfig.__doc__),
     )
-    create_namespace: bool = Field(
-        default=False,
-        description="Flag for `helm upgrade --install`. Create the release namespace if not present.",
-    )
-    helm_config: HelmConfig = Field(
+    helm: HelmConfig = Field(
         default=HelmConfig(),
-        description="Global flags for Helm.",
+        description=describe_object(HelmConfig.__doc__),
     )
     retain_clean_jobs: bool = Field(
         default=False,
@@ -167,6 +164,29 @@ class KpopsConfig(BaseSettings):
         env_nested_delimiter="__",
         use_enum_values=True,
     )
+
+    @pydantic.model_validator(mode="before")
+    @classmethod
+    def reject_moved_helm_options(cls, data: Any) -> Any:
+        names = {
+            key.upper() if key.upper().startswith(ENV_PREFIX) else key
+            for key in [*os.environ, *(data if isinstance(data, dict) else ())]
+        }
+        moved = sorted(
+            name
+            for name in names
+            if name
+            in {"helm_config", "create_namespace", f"{ENV_PREFIX}CREATE_NAMESPACE"}
+            or name.startswith(f"{ENV_PREFIX}HELM_CONFIG__")
+        )
+        if moved:
+            msg = (
+                f"Unsupported Helm options: {', '.join(moved)}. "
+                f"Set `context`, `debug` and `api_version` in `helm` of the KPOps config, e.g. {ENV_PREFIX}HELM__CONTEXT. "
+                "Set the other Helm options in `helm_config` of the `helm-app` component defaults."
+            )
+            raise ValueError(msg)
+        return data
 
     @classmethod
     def create(
