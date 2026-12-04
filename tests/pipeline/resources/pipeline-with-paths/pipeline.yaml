@@ -8,7 +8,7 @@
   repo_config:
     repository_name: masked
     url: masked
-    repo_auth_flags:
+    repo_auth:
       username: masked
       password: $CI_JOB_TOKEN
       ca_file: my-cert.cert

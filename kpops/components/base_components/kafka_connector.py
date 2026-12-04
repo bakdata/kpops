@@ -25,8 +25,6 @@ class KafkaConnector[C: KafkaConnectorConfig = KafkaConnectorConfig](
 ):
     """Base class for all Kafka connectors.
 
-    Should only be used to set defaults
-
     :param config: Connector config
     :param state: Connector state
     """
