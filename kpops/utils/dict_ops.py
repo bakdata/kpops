@@ -50,6 +50,20 @@ def update_nested[V: object](*argv: dict[str, V]) -> dict[str, V]:
     return update_nested(update_nested_pair(argv[0], argv[1]), *argv[2:])
 
 
+def has_path(value: object, path: tuple[str, ...]) -> bool:
+    """Check whether nested mappings contain a key path.
+
+    :param value: Nested mappings
+    :param path: Keys from the outermost to the innermost mapping
+    :returns: Whether every key of the path exists
+    """
+    for key in path:
+        if not isinstance(value, Mapping) or key not in value:
+            return False
+        value = value[key]
+    return True
+
+
 @overload
 def sort_nested[K, V](value: Mapping[K, V]) -> dict[K, V]: ...
 @overload

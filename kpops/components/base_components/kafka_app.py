@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC
 from collections.abc import Iterator
-from typing import Annotated, ClassVar, override
+from typing import Annotated, ClassVar, LiteralString, override
 
 import structlog
 from pydantic import AliasChoices, Field
@@ -23,6 +23,10 @@ from kpops.components.common.topic import (
 )
 
 log = structlog.get_logger("KafkaApp")
+
+DERIVED_FROM_TOPIC_SECTIONS: LiteralString = (
+    "KPOps derives this key from the `from` and `to` sections"
+)
 
 
 class KafkaApp(PipelineComponent, ABC):

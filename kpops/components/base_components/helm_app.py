@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import Annotated, Any, ClassVar, override
+from typing import Annotated, Any, ClassVar, LiteralString, override
 
 import pydantic
 import structlog
@@ -91,6 +91,17 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     values: V
 
     _wait_for_jobs: ClassVar[bool] = False
+
+    @classmethod
+    @override
+    def derived_keys(cls) -> dict[tuple[str, ...], LiteralString]:
+        return {
+            **super().derived_keys(),
+            ("helm_release_name",): "KPOps derives this key from `prefix` and `name`",
+            ("helm_name_override",): (
+                "KPOps derives this key from `prefix` and `name`, use `values.nameOverride` instead"
+            ),
+        }
 
     @property
     def helm_repo_config(self) -> HelmRepoConfig | None:

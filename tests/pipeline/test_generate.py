@@ -5,6 +5,7 @@ from typing import Any
 from unittest import mock
 from unittest.mock import AsyncMock
 
+import pydantic
 import pytest
 import yaml
 from pytest_snapshot.plugin import Snapshot
@@ -278,6 +279,71 @@ class TestGenerate:
                 RESOURCE_PATH / "typed-field-substitution-unresolved" / PIPELINE_YAML
             )
         assert "${component.partitons}" in str(exc_info.value.__cause__)
+
+    @pytest.mark.parametrize(
+        ("resource", "environment", "title", "locs"),
+        [
+            pytest.param(
+                "pipeline-values",
+                None,
+                "StreamsApp",
+                [("values", "kafka", "inputTopics"), ("values", "kafka", "errorTopic")],
+                id="pipeline",
+            ),
+            pytest.param(
+                "pipeline-snake-case",
+                None,
+                "StreamsApp",
+                [("values", "kafka", "error_topic")],
+                id="snake-case",
+            ),
+            pytest.param(
+                "pipeline-helm-release-name",
+                None,
+                "StreamsApp",
+                [("helm_release_name",)],
+                id="computed-field",
+            ),
+            pytest.param(
+                "pipeline-environment",
+                "development",
+                "StreamsApp",
+                [("values", "kafka", "outputTopic")],
+                id="environment",
+            ),
+            pytest.param(
+                "defaults",
+                None,
+                "StreamsApp",
+                [("values", "kafka", "labeledOutputTopics")],
+                id="defaults",
+            ),
+            pytest.param(
+                "connector",
+                None,
+                "KafkaSinkConnector",
+                [("config", "topics.regex")],
+                id="connector",
+            ),
+        ],
+    )
+    def test_reject_derived_keys(
+        self,
+        resource: str,
+        environment: str | None,
+        title: str,
+        locs: list[tuple[str, ...]],
+    ) -> None:
+        with pytest.raises(ParsingException) as exc_info:
+            kpops.generate(
+                RESOURCE_PATH / "derived-keys" / resource / PIPELINE_YAML,
+                environment=environment,
+            )
+        cause = exc_info.value.__cause__
+        assert isinstance(cause, pydantic.ValidationError)
+        assert cause.title == title
+        assert [error["loc"] for error in cause.errors()] == locs
+        assert {error["type"] for error in cause.errors()} == {"derived_key"}
 
     def test_substitute_in_component_infinite_loop(self) -> None:
         with pytest.raises((ValueError, ParsingException)):
