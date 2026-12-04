@@ -4,8 +4,6 @@ import asyncio
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import structlog
-
 from kpops.api.options import FilterType
 from kpops.component_handlers import ComponentHandlers
 from kpops.component_handlers.kafka_connect.kafka_connect_handler import (
@@ -22,7 +20,7 @@ from kpops.pipeline import (
     PipelineGenerator,
 )
 from kpops.utils.cli_commands import init_project
-from kpops.utils.logging import log
+from kpops.utils.logging import log, pipeline_context
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -57,7 +55,7 @@ def generate(
         config, dotenv, environment, verbose, operation_mode
     )
     pipeline = _create_pipeline(pipeline_path, kpops_config, environment)
-    with structlog.contextvars.bound_contextvars(pipeline=pipeline.name):
+    with pipeline_context(pipeline.name):
         log.info("Picked up pipeline")
         if steps:
             component_names = steps
