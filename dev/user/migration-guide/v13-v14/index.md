@@ -66,53 +66,6 @@ If you used an unknown key only as a variable for `${component.<key>}`, use an e
 +         partitions_count: ${PARTITIONS}
 ```
 
-## Topics are only set in `from` and `to`
-
-KPOps writes the topics of a component from its `from` and `to` sections into the chart values or the connector config. Before, you could also set them there directly, and KPOps merged both. Now KPOps fails if `pipeline.yaml`, `pipeline_{environment}.yaml` or `defaults.yaml` sets one of these keys:
-
-- streams-bootstrap apps: `inputTopics`, `labeledInputTopics`, `inputPattern`, `labeledInputPatterns`, `outputTopic`, `labeledOutputTopics` and `errorTopic` under `values.kafka`
-- `kafka-sink-connector`: `topics`, `topics.regex` and `errors.deadletterqueue.topic.name` under `config`
-
-The same applies to `helm_release_name` and `helm_name_override`. KPOps derives both from `prefix` and `name` and ignored them in the input before. To change the chart name, set `values.nameOverride`.
-
-#### pipeline.yaml
-
-```diff
-  - type: streams-app
-    name: app
-    values:
-      kafka:
--       inputTopics:
--         - input
--       errorTopic: app-error
-+   from:
-+     topics:
-+       input:
-+         type: input
-+   to:
-+     topics:
-+       app-error:
-+         type: error
-```
-
-```diff
-  - type: kafka-sink-connector
-    name: sink
-    config:
--     topics.regex: input-.*
--     errors.deadletterqueue.topic.name: sink-dead-letters
-+   from:
-+     topics:
-+       input-.*:
-+         type: pattern
-+   to:
-+     topics:
-+       sink-dead-letters:
-+         type: error
-```
-
-KPOps creates the topics in `to` on deploy and deletes them on clean. This now includes the dead letter topic of a sink connector. Set its `partitions_count` and `replication_factor` in `to`. Kafka Connect ignores `errors.deadletterqueue.topic.replication.factor` because the topic already exists.
-
 ## `repo_auth_flags` is renamed to `repo_auth`
 
 #### defaults.yaml or pipeline.yaml
