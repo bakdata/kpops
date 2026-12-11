@@ -52,7 +52,7 @@
             "type": "string"
         },
         "ConsumerApp": {
-            "additionalProperties": true,
+            "additionalProperties": false,
             "description": "ConsumerApp component that configures a streams-bootstrap consumer-app.",
             "properties": {
                 "diff_config": {
@@ -730,7 +730,7 @@
             "type": "object"
         },
         "ConsumerProducerApp": {
-            "additionalProperties": true,
+            "additionalProperties": false,
             "description": "ConsumerProducerApp component that configures a streams-bootstrap consumerproducer-app.",
             "properties": {
                 "diff_config": {
@@ -1515,7 +1515,7 @@
             "type": "object"
         },
         "HelmApp": {
-            "additionalProperties": true,
+            "additionalProperties": false,
             "description": "Kubernetes app managed through Helm with an associated Helm chart.",
             "properties": {
                 "diff_config": {
@@ -1986,7 +1986,7 @@
             "type": "string"
         },
         "KafkaSinkConnector": {
-            "additionalProperties": true,
+            "additionalProperties": false,
             "description": "Kafka sink connector model.",
             "properties": {
                 "config": {
@@ -2370,7 +2370,7 @@
             "type": "object"
         },
         "KafkaSourceConnector": {
-            "additionalProperties": true,
+            "additionalProperties": false,
             "description": "Kafka source connector model.",
             "properties": {
                 "config": {
@@ -3872,7 +3872,7 @@
             "type": "object"
         },
         "ProducerApp": {
-            "additionalProperties": true,
+            "additionalProperties": false,
             "description": "ProducerApp component that configures a streams-bootstrap producer-app.\nNote that the producer does not support error topics.",
             "properties": {
                 "diff_config": {
@@ -4841,7 +4841,7 @@
             "type": "string"
         },
         "StreamsApp": {
-            "additionalProperties": true,
+            "additionalProperties": false,
             "description": "StreamsApp component that configures a streams-bootstrap streams-app.",
             "properties": {
                 "diff_config": {
