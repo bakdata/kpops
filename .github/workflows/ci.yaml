@@ -32,50 +32,10 @@ jobs:
           MISE_NO_HOOKS: "1"
         with:
           version: ${{ vars.MISE_VERSION }}
-          install_args: "hk"
+          install_args: "hk dprint jactionlint shellcheck"
 
-      - name: Check uv.lock
-        run: uv run --frozen hk check --all --github-annotations --step uv-lock
-
-      - name: Lint (ruff)
-        run: uv run --frozen hk check --all --github-annotations --step ruff-check
-
-      - name: Typing (ty)
-        run: uv run --frozen hk check --all --github-annotations --step ty
-
-      - name: Validate hk.pkl
-        run: uv run --frozen hk check --all --github-annotations --step hk-validate
-
-  format:
-    name: Format
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version-file: .tool-versions
-
-      - name: Install tools
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        env:
-          MISE_NO_HOOKS: "1"
-        with:
-          version: ${{ vars.MISE_VERSION }}
-          install_args: "hk dprint"
-
-      - name: ruff
-        run: uv run --frozen hk check --all --github-annotations --step ruff-format
-
-      - name: dprint
-        run: uv run --frozen hk check --all --github-annotations --step dprint
-
-      - name: Remaining hk steps
-        run: uv run --frozen hk check --all --github-annotations
-          --skip-step uv-lock --skip-step ruff-check --skip-step ty
-          --skip-step ruff-format --skip-step dprint --skip-step jactionlint
-          --skip-step hk-validate
+      - name: hk check
+        run: uv run --frozen hk check --all --no-fail-fast --github-annotations
 
   test:
     name: Test
@@ -119,7 +79,7 @@ jobs:
         with:
           version-file: .tool-versions
 
-      - name: Install hk
+      - name: Install tools
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         env:
           MISE_NO_HOOKS: "1"
@@ -127,22 +87,8 @@ jobs:
           version: ${{ vars.MISE_VERSION }}
           install_args: "hk"
 
-      - name: Generate schema
-        run: uv run --frozen hk run generate --all --github-annotations --step kpops-schema
-
-      - name: Generate CLI usage docs
-        run: uv run --frozen hk run generate --all --github-annotations --step kpops-docs-cli
-
-      - name: Generate environment variable docs
-        run: uv run --frozen hk run generate --all --github-annotations --step kpops-docs-env-vars
-
-      - name: Generate pipeline component docs
-        run: uv run --frozen hk run generate --all --github-annotations --step kpops-docs-components
-
-      - name: Remaining generators
-        run: uv run --frozen hk run generate --all --github-annotations
-          --skip-step kpops-schema --skip-step kpops-docs-cli
-          --skip-step kpops-docs-env-vars --skip-step kpops-docs-components
+      - name: Generate docs
+        run: uv run --frozen hk run generate --all --no-fail-fast --github-annotations
 
       # fail_on_fix only sees files that existed before the generators ran
       - name: Check generated files are committed
@@ -160,7 +106,7 @@ jobs:
   # composite job as required status check for branch protection & merge queue
   ci-success:
     name: CI success
-    needs: [lint, format, test, docs]
+    needs: [lint, test, docs]
     if: ${{ always() }}
     runs-on: ubuntu-26.04
     steps:
@@ -207,7 +153,7 @@ jobs:
   # TODO: extract into ci-templates
   publish-snapshot-version:
     name: Publish snapshot to TestPyPI
-    needs: [lint, format, test, docs]
+    needs: [lint, test, docs]
     if: ${{ github.event_name != 'merge_group' }}
     runs-on: ubuntu-26.04
     permissions:
@@ -255,7 +201,7 @@ jobs:
     name: Publish docs (main)
     runs-on: ubuntu-26.04
     if: ${{ github.ref == 'refs/heads/main' }}
-    needs: [lint, format, test, docs]
+    needs: [lint, test, docs]
     steps:
       - uses: actions/checkout@v7
 
@@ -271,7 +217,7 @@ jobs:
     name: Publish docs (dev)
     runs-on: ubuntu-26.04
     if: ${{ github.event_name == 'pull_request' }}
-    needs: [lint, format, test, docs]
+    needs: [lint, test, docs]
     steps:
       - uses: actions/checkout@v7
         with:
