@@ -407,7 +407,10 @@ class TestStreamsBootstrap:
                 "restoreToOriginalReplicaCount": True,
                 "behavior": {"scaleDown": {"stabilizationWindowSeconds": 300}},
                 "kafkaTrigger": {
-                    "metadata": {"activationLagThreshold": "100"},
+                    "metadata": {
+                        "activationLagThreshold": "100",
+                        "offsetResetPolicy": None,
+                    },
                     "authenticationRef": {"name": "kafka-auth"},
                     "metricType": "AverageValue",
                     "useCachedMetrics": True,

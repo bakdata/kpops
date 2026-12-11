@@ -111,13 +111,13 @@ class KafkaTriggerConfig(
 ):
     """Settings applied to every generated Kafka lag trigger.
 
-    :param metadata: Options of the KEDA Kafka scaler, except topic. Overrides the values set by the chart. See https://keda.sh/docs/latest/scalers/apache-kafka/
+    :param metadata: Options of the KEDA Kafka scaler, except topic. Overrides the values set by the chart, null removes them. See https://keda.sh/docs/latest/scalers/apache-kafka/
     :param authentication_ref: Reference to a KEDA TriggerAuthentication.
     :param metric_type: Metric type used by the HPA.
     :param use_cached_metrics: Whether to use cached metrics for the HPA.
     """
 
-    metadata: SerializeAsOptional[dict[str, str | int | float | bool]] = {}
+    metadata: SerializeAsOptional[dict[str, str | int | float | bool | None]] = {}
     authentication_ref: dict[str, str] | None = None
     metric_type: str | None = None
     use_cached_metrics: bool | None = None

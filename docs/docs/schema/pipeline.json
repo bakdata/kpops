@@ -3526,13 +3526,16 @@
                                         "type": "string"
                                     },
                                     {
-                                        "type": "boolean"
-                                    },
-                                    {
                                         "type": "integer"
                                     },
                                     {
                                         "type": "number"
+                                    },
+                                    {
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "type": "null"
                                     }
                                 ]
                             },
@@ -3543,7 +3546,7 @@
                         }
                     ],
                     "default": {},
-                    "description": "Options of the KEDA Kafka scaler, except topic. Overrides the values set by the chart. See https://keda.sh/docs/latest/scalers/apache-kafka/",
+                    "description": "Options of the KEDA Kafka scaler, except topic. Overrides the values set by the chart, null removes them. See https://keda.sh/docs/latest/scalers/apache-kafka/",
                     "title": "Metadata"
                 },
                 "metricType": {
