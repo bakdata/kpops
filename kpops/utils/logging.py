@@ -213,6 +213,13 @@ def bound_service_context(**kwargs: str) -> Generator[None]:
         with structlog.contextvars.bound_contextvars(**kwargs):
             yield
     except KpopsException as e:
-        if not e.context:
-            e.context = kwargs
+        e.context = {**kwargs, **(e.context or {})}
         raise
+
+
+def pipeline_context(name: str) -> contextlib.AbstractContextManager[None]:
+    return bound_service_context(pipeline=name)
+
+
+def component_context(name: str) -> contextlib.AbstractContextManager[None]:
+    return bound_service_context(component_name=name)

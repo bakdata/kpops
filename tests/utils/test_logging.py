@@ -10,7 +10,7 @@ from kpops.component_handlers.topic.exception import (
     KafkaRestProxyConnectionError,
     KafkaRestProxyError,
 )
-from kpops.core.exception import KpopsException, ServiceException
+from kpops.core.exception import KpopsException, ParsingException, ServiceException
 from kpops.utils.logging import (
     _build_console_renderer,
     _component_color,
@@ -38,6 +38,19 @@ def test_logs_and_marks_exception_as_logged() -> None:
         "event": "boom",
         "log_level": "error",
     }.items() <= next(e for e in cap_logs if e["log_level"] == "error").items()
+
+
+def test_logs_cause_of_parsing_exception() -> None:
+    error = ParsingException("Failed to enrich streams-app component")
+    error.__cause__ = ValueError("boom")
+
+    with capture_logs() as cap_logs:
+        log_kpops_exception(error)
+
+    assert (
+        next(e for e in cap_logs if e["log_level"] == "error")["event"]
+        == "Failed to enrich streams-app component\nboom"
+    )
 
 
 def test_falls_back_to_generic_logger_for_exceptions_without_service() -> None:

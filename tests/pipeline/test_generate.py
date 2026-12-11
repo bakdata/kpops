@@ -261,6 +261,16 @@ class TestGenerate:
             )
         assert "${component.partitons}" in str(exc_info.value.__cause__)
 
+    def test_parsing_exception_has_log_context(self) -> None:
+        with pytest.raises(ParsingException) as exc_info:
+            kpops.generate(
+                RESOURCE_PATH / "typed-field-substitution-unresolved" / PIPELINE_YAML
+            )
+        assert exc_info.value.context == {
+            "pipeline": "resources-typed-field-substitution-unresolved",
+            "component_name": "app",
+        }
+
     def test_substitute_in_component_infinite_loop(self) -> None:
         with pytest.raises((ValueError, ParsingException)):
             runner.invoke(
@@ -704,7 +714,7 @@ class TestGenerate:
         with (
             pytest.raises(
                 ParsingException,
-                match="Error enriching filter component illegal_name",
+                match="Failed to enrich filter component",
             ),
             pytest.raises(
                 ValueError,
@@ -730,7 +740,7 @@ class TestGenerate:
         with (
             pytest.raises(
                 ParsingException,
-                match="Error enriching pipeline-component component component",
+                match="Failed to enrich pipeline-component component",
             ),
             pytest.raises(
                 ValidationError,
