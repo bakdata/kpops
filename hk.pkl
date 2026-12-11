@@ -1,6 +1,6 @@
-amends "package://github.com/jdx/hk/releases/download/v2.8.0/hk@2.8.0#/Config.pkl"
+amends "hk:/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.8.0/hk@2.8.0#/Builtins.pkl"
+import "hk:/Builtins.pkl"
 
 // Generators import the whole package but their globs are narrower, so hk's locks
 // don't cover all inputs: wait for ruff explicitly. `stomp` (read locks) lets them
