@@ -126,24 +126,6 @@ The `defaults` codeblocks in this section contain the full set of settings that 
 >       bootstrapServers: ${config.kafka_brokers}
 >       schemaRegistryUrl: ${config.schema_registry.url}
 >       applicationId: example-id
->       inputTopics:
->         - topic1
->         - topic2
->       outputTopic: output-topic
->       inputPattern: input-pattern
->       labeledInputTopics:
->         input_role1:
->           - input_topic1
->           - input_topic2
->         input_role2:
->           - input_topic3
->           - input_topic4
->       labeledInputPatterns:
->         pattern_role1: input_pattern1
->       labeledOutputTopics:
->         output_role1: output_topic1
->         output_role2: output_topic2
->       errorTopic: error-topic
 >       config:
 >         my.streams.config: my.value
 >       deleteOutput: false
