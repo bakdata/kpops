@@ -1,8 +1,8 @@
 [tools]
-dprint = "0.63.0"
-hk = "2.8.0"
-jactionlint = "2.4.0"
-shellcheck = "0.11.0"
+dprint = "0.66.3"
+hk = "2.16.0"
+jactionlint = "2.7.1"
+shellcheck = "0.12.0"
 
 [hooks]
 postinstall = "hk install --mise"
