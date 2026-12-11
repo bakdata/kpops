@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from abc import ABC
-from typing import Any, LiteralString, Self, override
+from typing import Any, ClassVar, LiteralString, Self, override
 
 import pydantic
 import structlog
@@ -27,7 +27,7 @@ STREAMS_BOOTSTRAP_HELM_REPO = HelmRepoConfig(
     url="https://bakdata.github.io/streams-bootstrap/",
 )
 
-STREAMS_BOOTSTRAP_VERSION = "3.6.1"
+STREAMS_BOOTSTRAP_VERSION = "7.7.0"
 STREAMS_BOOTSTRAP_VERSION_PATTERN = r"^(\d+)\.(\d+)\.(\d+)(-[a-zA-Z]+(\.[a-zA-Z]+)?)?$"
 COMPILED_VERSION_PATTERN = re.compile(STREAMS_BOOTSTRAP_VERSION_PATTERN)
 
@@ -42,12 +42,14 @@ class StreamsBootstrap[V: StreamsBootstrapValues[Any] = StreamsBootstrapValues](
     :param values: streams-bootstrap Helm values
     :param repo_config: Configuration of the Helm chart repo to be used for
         deploying the component, defaults to streams-bootstrap Helm repo
-    :param version: Helm chart version, defaults to "3.6.1"
+    :param version: Helm chart version, defaults to "7.7.0"
     """
 
     values: V
     repo_config: SkipGenerate[HelmRepoConfig | None] = STREAMS_BOOTSTRAP_HELM_REPO
     version: str | SkipJsonSchema[None] = STREAMS_BOOTSTRAP_VERSION
+
+    _min_version: ClassVar[tuple[int, int, int]] = (3, 0, 1)
 
     @classmethod
     @override
@@ -83,11 +85,11 @@ class StreamsBootstrap[V: StreamsBootstrapValues[Any] = StreamsBootstrapValues](
             msg = f"Invalid version format: {version}"
             raise ValueError(msg)
 
-        major, _minor, _patch, _suffix, _ = pattern_match.groups()
-        major = int(major)
+        major, minor, patch, _suffix, _ = pattern_match.groups()
 
-        if major < 3:
-            msg = f"When using the streams-bootstrap component your version ('{version}') must be at least 3.0.1."
+        if (int(major), int(minor), int(patch)) < cls._min_version:
+            min_version = ".".join(map(str, cls._min_version))
+            msg = f"When using the streams-bootstrap component your version ('{version}') must be at least {min_version}."
             raise ValueError(msg)
 
         return version

@@ -477,7 +477,7 @@ class TestProducerApp:
                 },
             },
             HelmUpgradeInstallFlags(
-                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
             ),
         )
 
@@ -546,7 +546,7 @@ class TestProducerApp:
                 },
             },
             HelmUpgradeInstallFlags(
-                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
             ),
         )
 

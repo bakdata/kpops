@@ -22,7 +22,11 @@ from kpops.components.common.kubernetes_model import (
     Toleration,
 )
 from kpops.components.streams_bootstrap.base import StreamsBootstrap
+from kpops.components.streams_bootstrap.consumer.consumer_app import ConsumerApp
 from kpops.components.streams_bootstrap.consumer.model import ConsumerAppValues
+from kpops.components.streams_bootstrap.consumer_producer.consumer_producer_app import (
+    ConsumerProducerApp,
+)
 from kpops.components.streams_bootstrap.model import PortConfig, StreamsBootstrapValues
 from kpops.components.streams_bootstrap.producer.model import ProducerAppValues
 from kpops.components.streams_bootstrap.streams.model import StreamsAppValues
@@ -47,7 +51,7 @@ class TestStreamsBootstrap:
             repository_name="bakdata-streams-bootstrap",
             url="https://bakdata.github.io/streams-bootstrap/",
         )
-        assert streams_bootstrap.version == "3.6.1"
+        assert streams_bootstrap.version == "7.7.0"
         assert streams_bootstrap.namespace == "test-namespace"
         assert streams_bootstrap.values.image_tag is None
 
@@ -214,6 +218,25 @@ class TestStreamsBootstrap:
                         },
                     },
                     "version": "2.1.0",
+                },
+            )
+
+    @pytest.mark.parametrize("component_cls", [ConsumerApp, ConsumerProducerApp])
+    def test_consumer_apps_require_helm_chart_version_6(
+        self, component_cls: type[StreamsBootstrap]
+    ) -> None:
+        with pytest.raises(
+            ValueError,
+            match=re.escape(
+                "When using the streams-bootstrap component your version ('5.1.0') must be at least 6.0.0."
+            ),
+        ):
+            component_cls.model_validate(
+                {
+                    "name": "example-name",
+                    "namespace": "test-namespace",
+                    "values": {"image": "my-app"},
+                    "version": "5.1.0",
                 },
             )
 
