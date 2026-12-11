@@ -3,7 +3,6 @@ consumer-app.yaml:
 - from_.yaml
 - namespace.yaml
 - repo_config-helm-app.yaml
-- helm_config-helm-app.yaml
 - version-kafka-app.yaml
 - values-consumer-app.yaml
 consumer-producer-app.yaml:
@@ -12,14 +11,12 @@ consumer-producer-app.yaml:
 - to.yaml
 - namespace.yaml
 - repo_config-helm-app.yaml
-- helm_config-helm-app.yaml
 - version-kafka-app.yaml
 - values-consumer-producer-app.yaml
 helm-app.yaml:
 - prefix.yaml
 - namespace.yaml
 - repo_config-helm-app.yaml
-- helm_config-helm-app.yaml
 - version.yaml
 - values-helm-app.yaml
 kafka-app.yaml:
@@ -46,7 +43,6 @@ producer-app.yaml:
 - to.yaml
 - namespace.yaml
 - repo_config-helm-app.yaml
-- helm_config-helm-app.yaml
 - version-kafka-app.yaml
 - values-producer-app.yaml
 streams-app.yaml:
@@ -55,6 +51,5 @@ streams-app.yaml:
 - to.yaml
 - namespace.yaml
 - repo_config-helm-app.yaml
-- helm_config-helm-app.yaml
 - version-kafka-app.yaml
 - values-streams-app.yaml

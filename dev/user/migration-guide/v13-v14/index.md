@@ -1,100 +1,33 @@
 # Migrate from V13 to V14
 
-## Helm deploy options moved to the components
+## Helm flags are split by command
 
-The options for deploying Helm releases are now set per component instead of globally in `config.yaml`. To keep applying them to all components, move them to `helm-app` in `defaults.yaml`. The remaining global Helm options are now under `helm`.
+This change only affects custom components written in Python. Pipelines, `defaults.yaml` and `config.yaml` need no changes.
 
-#### config.yaml
+Search your Python code for `HelmFlags`, `helm_flags`, `HelmUpgradeInstallFlags` and `HelmTemplateFlags` to check whether your project is affected. If none of them appear, skip this section.
 
-```diff
-- create_namespace: true
-- helm_config:
-+ helm:
-    context: my-context
--   timeout: 10m
--   force_replace: true
-```
+### What changed
 
-#### defaults.yaml
+`HelmFlags` used to define the flags for all Helm commands. This meant KPOps also passed flags like `--wait` to `helm template`, although they only matter for `helm upgrade --install`.
 
-```diff
-  helm-app:
-+   helm_config:
-+     create_namespace: true
-+     timeout: 10m
-+     force_replace: true
-```
+Now each command has its own flags class. Flags that every command uses are defined in the new class `HelmChartFlags`:
 
-#### pipeline.yaml
+- `HelmChartFlags` has the fields to find and render the chart: `repo_auth`, `version` and `set_file`.
+- `HelmUpgradeInstallFlags` has the fields `chart_flags`, `create_namespace`, `force`, `timeout`, `wait` and `wait_for_jobs`.
+- `HelmTemplateFlags` has the fields `chart_flags` and `api_version`.
 
-```diff
-  - type: streams-app
-    name: slow-app
--   timeout: 30m
-+   helm_config:
-+     timeout: 30m
-```
+`HelmFlags` and `HelmApp.helm_flags` have been removed.
 
-#### .env
+| Before (`HelmFlags`) | Now |
+| --- | --- |
+| `HelmApp.helm_flags` | `HelmApp.chart_flags` or `HelmApp.deploy_flags` |
+| `username`, `password`, `ca_file`, `cert_file`, `insecure_skip_tls_verify` | `HelmChartFlags.repo_auth.<name>` |
+| `version`, `set_file` | `HelmChartFlags.<name>` |
+| `create_namespace`, `force`, `timeout`, `wait`, `wait_for_jobs` | `HelmUpgradeInstallFlags.<name>` |
 
-```diff
-- KPOPS_HELM_CONFIG__CONTEXT=my-context
-+ KPOPS_HELM__CONTEXT=my-context
-```
+### Override `chart_flags` instead of `helm_flags`
 
-The deploy options can no longer be set with environment variables. Use a placeholder in `defaults.yaml` instead:
-
-```yaml
-helm-app:
-  helm_config:
-    timeout: ${HELM_TIMEOUT}
-```
-
-## `repo_auth_flags` renamed to `repo_auth`
-
-#### defaults.yaml or pipeline.yaml
-
-```diff
-  repo_config:
-    repository_name: my-repo
-    url: https://example.com/charts
--   repo_auth_flags:
-+   repo_auth:
-      username: user
-```
-
-## Unknown keys are rejected
-
-Components no longer accept keys they don't define. Previously, KPOps ignored them and only printed them in the generated output. Free-form sections such as `values` and the connector `config` still accept any key.
-
-If you used a key only as a variable for a placeholder, use an environment variable instead.
-
-#### pipeline.yaml
-
-```diff
-  - type: streams-app
-    name: app
--   partitions: 3
-    to:
-      topics:
-        output:
-          type: output
--         partitions_count: ${component.partitions}
-+         partitions_count: ${PARTITIONS}
-```
-
-## Custom components (Python API)
-
-- Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.
-
-```diff
-- component.destroy = mocker.AsyncMock()
-+ mocker.patch.object(type(component), "destroy")
-```
-
-- The Helm deploy options moved from the KPOps config to `component.helm_config`. The other Helm options are in `get_config().helm`.
-- `HelmApp.timeout` has been removed.
-- `HelmFlags` has been replaced by one flags class per Helm command. Flags that all commands use are in `HelmChartFlags`.
+Override `chart_flags` to change the flags for all Helm commands of a component, such as files passed with `set_file`. Override `deploy_flags` to change the flags for deployment only. The method body does not need to change:
 
 ```diff
 - from kpops.component_handlers.helm.model import HelmFlags
@@ -112,18 +45,27 @@ If you used a key only as a variable for a placeholder, use an environment varia
           return flags
 ```
 
-Override `deploy_flags` instead to change the flags for `helm upgrade --install` only.
+### Building flags directly
 
-To build the flags directly, pass the chart flags as `chart_flags`:
+Pass the chart flags as `chart_flags`:
 
 ```diff
-- HelmUpgradeInstallFlags(version="1.0.0", username="user", force=True, wait_for_jobs=True)
+- HelmUpgradeInstallFlags(version="1.0.0", username="user", wait_for_jobs=True)
 + HelmUpgradeInstallFlags(
 +     chart_flags=HelmChartFlags(
 +         version="1.0.0",
 +         repo_auth=RepoAuthFlags(username="user"),
 +     ),
-+     force_replace=True,
 +     wait_for_jobs=True,
 + )
 ```
+
+Unknown fields now fail validation. KPOps used to accept them and ignore them.
+
+### Cleaners
+
+Components that extend `Cleaner` always wait for their jobs to finish. Remove any override of `helm_flags` in a custom cleaner that only set `wait_for_jobs=True`.
+
+### Fewer flags for `helm template`
+
+KPOps no longer passes `--timeout`, `--wait`, `--wait-for-jobs`, `--create-namespace` and `--force` to `helm template`. These flags do not change the rendered manifests. Update tests that assert the exact `helm template` command.

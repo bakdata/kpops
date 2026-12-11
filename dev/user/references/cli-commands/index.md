@@ -35,7 +35,7 @@ $ kpops init [OPTIONS] {path}
 
 **Arguments**:
 
-- `path`: Path for a new KPOps project. It should lead to an empty (or non-existent) directory. The part of the path that doesn't exist will be created. \[required\]
+- `path <dir>`: Path for a new KPOps project. It should lead to an empty (or non-existent) directory. The part of the path that doesn't exist will be created. \[required\]
 
 **Options**:
 
@@ -54,12 +54,12 @@ $ kpops generate [OPTIONS] {pipeline_paths}...
 
 **Arguments**:
 
-- `pipeline_paths...`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
+- `pipeline_paths... <list[Path]>`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
 
 **Options**:
 
-- `--dotenv <file>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
-- `--config <directory>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
+- `--dotenv <list[Path]>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
+- `--config <dir>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
 - `--steps <str>`: Comma separated list of steps to apply the command on \[env var: KPOPS\_PIPELINE\_STEPS\]
 - `--filter-type <include|exclude>`: Whether the --steps option should include/exclude the steps \[default: include\]
 - `--environment <str>`: The environment you want to generate and deploy the pipeline to. Suffix your environment files with this value (e.g. defaults\_development.yaml for environment=development). \[env var: KPOPS\_ENVIRONMENT\]
@@ -78,12 +78,12 @@ $ kpops deploy [OPTIONS] {pipeline_paths}...
 
 **Arguments**:
 
-- `pipeline_paths...`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
+- `pipeline_paths... <list[Path]>`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
 
 **Options**:
 
-- `--dotenv <file>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
-- `--config <directory>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
+- `--dotenv <list[Path]>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
+- `--config <dir>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
 - `--steps <str>`: Comma separated list of steps to apply the command on \[env var: KPOPS\_PIPELINE\_STEPS\]
 - `--filter-type <include|exclude>`: Whether the --steps option should include/exclude the steps \[default: include\]
 - `--environment <str>`: The environment you want to generate and deploy the pipeline to. Suffix your environment files with this value (e.g. defaults\_development.yaml for environment=development). \[env var: KPOPS\_ENVIRONMENT\]
@@ -105,12 +105,12 @@ $ kpops destroy [OPTIONS] {pipeline_paths}...
 
 **Arguments**:
 
-- `pipeline_paths...`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
+- `pipeline_paths... <list[Path]>`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
 
 **Options**:
 
-- `--dotenv <file>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
-- `--config <directory>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
+- `--dotenv <list[Path]>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
+- `--config <dir>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
 - `--steps <str>`: Comma separated list of steps to apply the command on \[env var: KPOPS\_PIPELINE\_STEPS\]
 - `--filter-type <include|exclude>`: Whether the --steps option should include/exclude the steps \[default: include\]
 - `--environment <str>`: The environment you want to generate and deploy the pipeline to. Suffix your environment files with this value (e.g. defaults\_development.yaml for environment=development). \[env var: KPOPS\_ENVIRONMENT\]
@@ -132,12 +132,12 @@ $ kpops reset [OPTIONS] {pipeline_paths}...
 
 **Arguments**:
 
-- `pipeline_paths...`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
+- `pipeline_paths... <list[Path]>`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
 
 **Options**:
 
-- `--dotenv <file>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
-- `--config <directory>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
+- `--dotenv <list[Path]>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
+- `--config <dir>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
 - `--steps <str>`: Comma separated list of steps to apply the command on \[env var: KPOPS\_PIPELINE\_STEPS\]
 - `--filter-type <include|exclude>`: Whether the --steps option should include/exclude the steps \[default: include\]
 - `--environment <str>`: The environment you want to generate and deploy the pipeline to. Suffix your environment files with this value (e.g. defaults\_development.yaml for environment=development). \[env var: KPOPS\_ENVIRONMENT\]
@@ -159,12 +159,12 @@ $ kpops clean [OPTIONS] {pipeline_paths}...
 
 **Arguments**:
 
-- `pipeline_paths...`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
+- `pipeline_paths... <list[Path]>`: Paths to dir containing 'pipeline.yaml' or files named 'pipeline.yaml'. \[env var: KPOPS\_PIPELINE\_PATHS; required\]
 
 **Options**:
 
-- `--dotenv <file>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
-- `--config <directory>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
+- `--dotenv <list[Path]>`: Path to dotenv file. Multiple files can be provided. The files will be loaded in order, with each file overriding the previous one. \[env var: KPOPS\_DOTENV\_PATH\]
+- `--config <dir>`: Path to the dir containing config.yaml files \[env var: KPOPS\_CONFIG\_PATH; default: .\]
 - `--steps <str>`: Comma separated list of steps to apply the command on \[env var: KPOPS\_PIPELINE\_STEPS\]
 - `--filter-type <include|exclude>`: Whether the --steps option should include/exclude the steps \[default: include\]
 - `--environment <str>`: The environment you want to generate and deploy the pipeline to. Suffix your environment files with this value (e.g. defaults\_development.yaml for environment=development). \[env var: KPOPS\_ENVIRONMENT\]
@@ -183,12 +183,12 @@ The schemas can be used to enable support for KPOps files in a text editor.
 **Usage**:
 
 ```console
-$ kpops schema [OPTIONS] {scope}:<pipeline|defaults|config>
+$ kpops schema [OPTIONS] {scope}
 ```
 
 **Arguments**:
 
-- `scope:<pipeline|defaults|config>`: Scope of the generated schema
+- `scope <pipeline|defaults|config>`: Scope of the generated schema
 
   ```text
     - pipeline: Schema of PipelineComponents for KPOps pipeline.yaml
