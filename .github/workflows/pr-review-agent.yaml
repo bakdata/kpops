@@ -18,7 +18,7 @@ jobs:
   review:
     # forks are never reviewed
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type != 'Bot' && !github.event.pull_request.draft
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04-firewall
     timeout-minutes: 30
     # no write access since the agent has bash, posting happens in a separate job
     permissions:
@@ -54,7 +54,7 @@ jobs:
       - name: Review
         working-directory: pr
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PI_CODING_AGENT_DIR: ${{ runner.temp }}/pi
           PI_SKIP_VERSION_CHECK: 1
           PI_TELEMETRY: 0
