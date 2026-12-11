@@ -18,9 +18,10 @@ from kpops.components.base_components.kafka_app import (
     ConsumesTopics,
     ProducesTopics,
 )
+from kpops.components.base_components.models.from_section import FromTopic
 from kpops.components.base_components.pipeline_component import DERIVED_FROM_NAME
 from kpops.components.base_components.section import Section
-from kpops.components.common.topic import KafkaTopic
+from kpops.components.common.topic import KafkaTopic, OutputTopicTypes, TopicConfig
 from kpops.utils.pydantic import to_dot
 
 log = structlog.get_logger("KafkaConnector")
@@ -91,6 +92,13 @@ class KafkaConnector[C: KafkaConnectorConfig = KafkaConnectorConfig](
 class KafkaSourceConnector(KafkaConnector[KafkaSourceConnectorConfig]):
     """Kafka source connector model."""
 
+    @override
+    def apply_to_outputs(self, name: str, topic: TopicConfig) -> None:
+        if topic.type == OutputTopicTypes.ERROR:
+            msg = "Source connectors do not support error topics"
+            raise ValueError(msg)
+        super().apply_to_outputs(name, topic)
+
 
 class KafkaSinkConnector(ConsumesTopics, KafkaConnector[KafkaSinkConnectorConfig]):
     """Kafka sink connector model."""
@@ -123,6 +131,20 @@ class KafkaSinkConnector(ConsumesTopics, KafkaConnector[KafkaSinkConnectorConfig
     @override
     def set_input_pattern(self, name: str) -> None:
         self.config.topics_regex = name
+
+    @override
+    def apply_from_inputs(self, name: str, topic: FromTopic) -> None:
+        if topic.label:
+            msg = "Sink connectors do not support labeled input topics"
+            raise ValueError(msg)
+        super().apply_from_inputs(name, topic)
+
+    @override
+    def apply_to_outputs(self, name: str, topic: TopicConfig) -> None:
+        if topic.type != OutputTopicTypes.ERROR:
+            msg = "Sink connectors only support error topics"
+            raise ValueError(msg)
+        super().apply_to_outputs(name, topic)
 
     @override
     def set_error_topic(self, topic: KafkaTopic) -> None:

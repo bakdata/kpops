@@ -47,8 +47,8 @@ class TestKafkaSinkConnector(TestKafkaConnector):
             config=connector_config,
             to=ToSection(
                 topics={
-                    TopicName("${output_topic_name}"): TopicConfig(
-                        type=OutputTopicTypes.OUTPUT, partitions_count=10
+                    TopicName("${error_topic_name}"): TopicConfig(
+                        type=OutputTopicTypes.ERROR, partitions_count=10
                     ),
                 }
             ),
@@ -56,6 +56,48 @@ class TestKafkaSinkConnector(TestKafkaConnector):
 
     def test_supports_from_section(self) -> None:
         assert issubclass(KafkaSinkConnector, ConsumesTopics)
+
+    @pytest.mark.parametrize(
+        "topic",
+        [
+            pytest.param(FromTopic(label="role"), id="labeled"),
+            pytest.param(
+                FromTopic(type=InputTopicTypes.PATTERN, label="role"),
+                id="labeled-pattern",
+            ),
+        ],
+    )
+    def test_rejects_labeled_input_topics(
+        self, connector_config: KafkaConnectorConfig, topic: FromTopic
+    ) -> None:
+        with pytest.raises(
+            ValueError, match="Sink connectors do not support labeled input topics"
+        ):
+            KafkaSinkConnector(
+                name=CONNECTOR_NAME,
+                config=connector_config,
+                from_=FromSection(topics={TopicName("topic"): topic}),
+            )
+
+    @pytest.mark.parametrize(
+        "topic",
+        [
+            pytest.param(TopicConfig(type=OutputTopicTypes.OUTPUT), id="output"),
+            pytest.param(TopicConfig(label="role"), id="labeled"),
+            pytest.param(TopicConfig(), id="untyped"),
+        ],
+    )
+    def test_rejects_topics_other_than_error(
+        self, connector_config: KafkaConnectorConfig, topic: TopicConfig
+    ) -> None:
+        with pytest.raises(
+            ValueError, match="Sink connectors only support error topics"
+        ):
+            KafkaSinkConnector(
+                name=CONNECTOR_NAME,
+                config=connector_config,
+                to=ToSection(topics={TopicName("topic"): topic}),
+            )
 
     def test_connector_config_parsing(
         self, connector_config: KafkaConnectorConfig
