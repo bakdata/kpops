@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import json
+import operator
 from abc import ABC
-from collections.abc import Generator, Hashable, Sequence
+from collections.abc import Generator, Hashable, Mapping, Sequence
 from dataclasses import asdict
-from functools import cached_property
+from functools import cached_property, reduce
 from pathlib import Path
-from typing import Annotated, Any, ClassVar, Self, cast
+from typing import Annotated, Any, ClassVar, LiteralString, Self, cast
 
 import pydantic
 import structlog
@@ -17,6 +18,7 @@ from pydantic import (
     computed_field,
 )
 from pydantic.json_schema import SkipJsonSchema
+from pydantic_core import InitErrorDetails, PydanticCustomError
 
 from kpops.components.base_components.section import Section
 from kpops.config import KpopsConfig, get_config
@@ -25,6 +27,7 @@ from kpops.utils import cached_classproperty
 from kpops.utils.dataclasses import is_dataclass_instance
 from kpops.utils.dict_ops import (
     generate_substitution,
+    has_path,
     sort_nested,
     update_nested,
     update_nested_pair,
@@ -193,7 +196,41 @@ class BaseDefaultsComponent(DescConfigModel, ABC):
                     if path.exists()
                 ),
             )
+        cls.reject_derived_keys(defaults)
         return defaults
+
+    @classmethod
+    def derived_keys(cls) -> dict[tuple[str, ...], LiteralString]:
+        """Keys that KPOps sets on the component and users must not set.
+
+        :returns: Mapping of key path to the reason shown in the error
+        """
+        return {
+            (key,): "KPOps computes this key"
+            for name, field in cls.model_computed_fields.items()
+            if name != "type"
+            for key in (name, field.alias)
+            if key is not None
+        }
+
+    @classmethod
+    def reject_derived_keys(cls, data: Mapping[str, Any]) -> None:
+        """Fail if user input sets a key that KPOps derives.
+
+        :param data: Component as written by the user
+        :raises pydantic.ValidationError: A derived key is set
+        """
+        errors: list[InitErrorDetails] = [
+            {
+                "type": PydanticCustomError("derived_key", reason),
+                "loc": path,
+                "input": reduce(operator.getitem, path, data),
+            }
+            for path, reason in cls.derived_keys().items()
+            if has_path(data, path)
+        ]
+        if errors:
+            raise pydantic.ValidationError.from_exception_data(cls.__name__, errors)
 
     def _validate_custom(self) -> None:
         """Run custom validation on component."""

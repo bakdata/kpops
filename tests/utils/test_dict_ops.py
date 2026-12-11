@@ -8,6 +8,7 @@ from pytest_mock import MockerFixture
 
 from kpops.utils.dict_ops import (
     generate_substitution,
+    has_path,
     sort_nested,
     update_nested,
     update_nested_pair,
@@ -22,6 +23,18 @@ class TestDictOps:
         assert json.dumps(result) == json.dumps(
             {"a": [2, 1], "b": {"x": [{"c": 2, "d": 1}, 3], "y": 1}}
         )
+
+    @pytest.mark.parametrize(
+        ("path", "expected"),
+        [
+            pytest.param(("a",), True, id="top-level"),
+            pytest.param(("a", "b", "c.d"), True, id="nested"),
+            pytest.param(("a", "x"), False, id="missing"),
+            pytest.param(("a", "b", "c.d", "e"), False, id="beyond-leaf"),
+        ],
+    )
+    def test_has_path(self, path: tuple[str, ...], expected: bool) -> None:
+        assert has_path({"a": {"b": {"c.d": None}}}, path) is expected
 
     def test_update_nested(self, mocker: MockerFixture) -> None:
         dicts = [{"k1": {"foo": 1}}, {"k1": {"bar": ""}}, {"k1": {"baz": "2"}}]
@@ -94,6 +107,15 @@ class TestDictOps:
         expected: dict[str, JsonType],
     ) -> None:
         assert update_nested_pair(d1, d2) == expected
+
+    def test_update_nested_pair_does_not_modify_inputs(self) -> None:
+        d1 = {"k1": {"foo": 1}}
+        d2 = {"k1": {"bar": 2}, "k2": 3}
+
+        update_nested_pair(d1, d2)
+
+        assert d1 == {"k1": {"foo": 1}}
+        assert d2 == {"k1": {"bar": 2}, "k2": 3}
 
     def test_substitution_generation(self) -> None:
         class SimpleModel(BaseModel):
