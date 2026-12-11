@@ -31,6 +31,19 @@ consumer-app:
       bootstrapServers: ${config.kafka_brokers}
       schemaRegistryUrl: ${config.schema_registry.url}
       groupId: consumer-group-id
+      inputTopics:
+        - topic1
+        - topic2
+      inputPattern: input-pattern
+      labeledInputTopics:
+        input_role1:
+          - input_topic1
+          - input_topic2
+        input_role2:
+          - input_topic3
+          - input_topic4
+      labeledInputPatterns:
+        pattern_role1: input_pattern1
       config:
         my.consumer.config: my.value
     nameOverride: override-with-this-name # kafka-app-specific
@@ -129,6 +142,24 @@ consumer-producer-app:
       bootstrapServers: ${config.kafka_brokers}
       schemaRegistryUrl: ${config.schema_registry.url}
       groupId: consumer-producer-group-id
+      inputTopics:
+        - topic1
+        - topic2
+      outputTopic: output-topic
+      inputPattern: input-pattern
+      labeledInputTopics:
+        input_role1:
+          - input_topic1
+          - input_topic2
+        input_role2:
+          - input_topic3
+          - input_topic4
+      labeledInputPatterns:
+        pattern_role1: input_pattern1
+      labeledOutputTopics:
+        output_role1: output_topic1
+        output_role2: output_topic2
+      errorTopic: error-topic
       config:
         my.consumer.producer.config: my.value
       deleteOutput: false
@@ -310,6 +341,10 @@ producer-app:
     kafka: # required, producer-app-specific
       bootstrapServers: ${config.kafka_brokers}
       schemaRegistryUrl: ${config.schema_registry.url}
+      outputTopic: output_topic
+      labeledOutputTopics:
+        output_role1: output_topic1
+        output_role2: output_topic2
     nameOverride: override-with-this-name # kafka-app-specific
     fullnameOverride: override-with-this-name # kafka-app-specific
 # Streams app component that configures a streams-bootstrap app.
@@ -365,6 +400,24 @@ streams-app:
       bootstrapServers: ${config.kafka_brokers}
       schemaRegistryUrl: ${config.schema_registry.url}
       applicationId: example-id
+      inputTopics:
+        - topic1
+        - topic2
+      outputTopic: output-topic
+      inputPattern: input-pattern
+      labeledInputTopics:
+        input_role1:
+          - input_topic1
+          - input_topic2
+        input_role2:
+          - input_topic3
+          - input_topic4
+      labeledInputPatterns:
+        pattern_role1: input_pattern1
+      labeledOutputTopics:
+        output_role1: output_topic1
+        output_role2: output_topic2
+      errorTopic: error-topic
       config:
         my.streams.config: my.value
       deleteOutput: false
