@@ -3252,6 +3252,20 @@ The dead letter topic of a sink connector is now set in `to`, like other output 
 +         replication_factor: 3
 ```
 
+## Connector name is set by KPOps
+
+KPOps sets `name` in the connector config to the component name. Setting it is no longer allowed.
+
+#### pipeline.yaml
+
+```diff
+  - type: kafka-sink-connector
+    name: sink
+    config:
+      connector.class: io.confluent.connect.jdbc.JdbcSinkConnector
+-     name: ${pipeline.name}-sink
+```
+
 ## Custom components (Python API)
 
 - Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.
