@@ -52,7 +52,7 @@
             "type": "string"
         },
         "ConsumerApp": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "ConsumerApp component that configures a streams-bootstrap consumer-app.",
             "properties": {
                 "diff_config": {
@@ -730,7 +730,7 @@
             "type": "object"
         },
         "ConsumerProducerApp": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "ConsumerProducerApp component that configures a streams-bootstrap consumerproducer-app.",
             "properties": {
                 "diff_config": {
@@ -1515,7 +1515,7 @@
             "type": "object"
         },
         "HelmApp": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Kubernetes app managed through Helm with an associated Helm chart.",
             "properties": {
                 "diff_config": {
@@ -1986,7 +1986,7 @@
             "type": "string"
         },
         "KafkaApp": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Base component for Kafka-based components.",
             "properties": {
                 "enabled": {
@@ -2069,7 +2069,7 @@
             "type": "object"
         },
         "KafkaConnector": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Base class for all Kafka connectors.",
             "properties": {
                 "config": {
@@ -2355,7 +2355,7 @@
             "type": "object"
         },
         "KafkaSinkConnector": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Kafka sink connector model.",
             "properties": {
                 "config": {
@@ -2739,7 +2739,7 @@
             "type": "object"
         },
         "KafkaSourceConnector": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Kafka source connector model.",
             "properties": {
                 "config": {
@@ -3768,7 +3768,7 @@
             "type": "object"
         },
         "KubernetesApp": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Base class for all Kubernetes apps.\nAll built-in components are Kubernetes apps, except for the Kafka connectors.",
             "properties": {
                 "enabled": {
@@ -4094,7 +4094,7 @@
             "type": "object"
         },
         "PipelineComponent": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Base class for all components.",
             "properties": {
                 "enabled": {
@@ -4315,7 +4315,7 @@
             "type": "object"
         },
         "ProducerApp": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "ProducerApp component that configures a streams-bootstrap producer-app.\nNote that the producer does not support error topics.",
             "properties": {
                 "diff_config": {
@@ -5284,7 +5284,7 @@
             "type": "string"
         },
         "StreamsApp": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "StreamsApp component that configures a streams-bootstrap streams-app.",
             "properties": {
                 "diff_config": {
@@ -6015,7 +6015,7 @@
             "type": "object"
         },
         "StreamsBootstrap": {
-            "additionalProperties": false,
+            "additionalProperties": true,
             "description": "Base for components with a streams-bootstrap Helm chart.",
             "properties": {
                 "diff_config": {
