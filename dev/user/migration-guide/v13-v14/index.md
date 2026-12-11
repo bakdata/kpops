@@ -178,6 +178,78 @@ KPOps sets `name` in the connector config to the component name. Setting it is n
 -     name: ${pipeline.name}-sink
 ```
 
+## Connectors only accept topics they use
+
+A sink connector only writes to its dead letter topic, so its `to` section only accepts `type: error`. A source connector has no dead letter topic, so its `to` section rejects `type: error`. Previously, KPOps created these topics, but nothing wrote to them.
+
+A sink connector also rejects labeled topics in `from`. Previously, KPOps ignored them.
+
+#### pipeline.yaml
+
+```diff
+  - type: kafka-sink-connector
+    name: sink
+    to:
+      topics:
+-       sink-output:
+-         type: output
+        sink-dead-letters:
+          type: error
+```
+
+```diff
+  - type: kafka-source-connector
+    name: source
+    to:
+      topics:
+        source-output:
+          type: output
+-       source-errors:
+-         type: error
+```
+
+```diff
+  - type: kafka-sink-connector
+    name: sink
+    from:
+      topics:
+        input:
+          type: input
+-       lookup:
+-         label: lookup
+```
+
+Topics in `to` under `kafka-connector` in `defaults.yaml` apply to both connector types.
+
+#### defaults.yaml
+
+```diff
+- kafka-connector:
++ kafka-source-connector:
+    to:
+      topics:
+        ${pipeline.name}-output:
+          type: output
+```
+
+## `type: pattern` is rejected in `from.components`
+
+KPOps used the output topic name of the component as the pattern. Use `from.topics` with that topic name instead.
+
+#### pipeline.yaml
+
+```diff
+  - type: streams-app
+    name: app
+    from:
+-     components:
+-       producer:
+-         type: pattern
++     topics:
++       producer-output:
++         type: pattern
+```
+
 ## Custom components (Python API)
 
 - Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.
