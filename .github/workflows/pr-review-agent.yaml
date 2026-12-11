@@ -18,18 +18,19 @@ jobs:
   review:
     # forks are never reviewed
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type != 'Bot' && !github.event.pull_request.draft
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04-firewall
     timeout-minutes: 30
     # no write access since the agent has bash, posting happens in a separate job
     permissions:
       contents: read
     name: Review
     env:
-      TRUSTED_DIR: ${{ github.workspace }}/trusted
+      REVIEWER_DIR: ${{ github.workspace }}/reviewer
     steps:
+      # PR authors are maintainers, so the reviewer setup comes from the PR to preview changes to it
       - uses: actions/checkout@v7
         with:
-          path: trusted
+          path: reviewer
           sparse-checkout: |
             /.github/pr-review/
             /.agents/skills/
@@ -49,12 +50,13 @@ jobs:
           MISE_NO_HOOKS: "1"
         with:
           version: ${{ vars.MISE_VERSION }}
-          working_directory: ${{ env.TRUSTED_DIR }}/.github/pr-review
+          working_directory: ${{ env.REVIEWER_DIR }}/.github/pr-review
 
+      # context files like AGENTS.md come from the PR on purpose, same as the reviewer setup
       - name: Review
         working-directory: pr
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PI_CODING_AGENT_DIR: ${{ runner.temp }}/pi
           PI_SKIP_VERSION_CHECK: 1
           PI_TELEMETRY: 0
@@ -65,11 +67,11 @@ jobs:
           printf '# #%s: %s\n\n%s\n\nBase branch: %s\n' "$PR_NUMBER" "$TITLE" "$BODY" "$BASE" > "$RUNNER_TEMP/context.md"
           pi --print --no-session --offline --no-approve \
             --no-extensions --extension builtin:codemode \
-            --no-skills --skill "$TRUSTED_DIR/.agents/skills/code-review" \
+            --no-skills --skill "$REVIEWER_DIR/.agents/skills/code-review" \
             --no-prompt-templates --no-themes --no-mcp \
             --tools read,grep,find,ls,bash,codemode \
             --model "$MODEL" --thinking "$THINKING" \
-            --append-system-prompt "$TRUSTED_DIR/.github/pr-review/prompt.md" \
+            --append-system-prompt "$REVIEWER_DIR/.github/pr-review/prompt.md" \
             "@$RUNNER_TEMP/context.md" "Review this pull request." \
             > "$RUNNER_TEMP/review.json"
           cat "$RUNNER_TEMP/review.json"
@@ -89,6 +91,7 @@ jobs:
       pull-requests: write
     name: Post
     steps:
+      # from the PR on purpose, same as the reviewer setup
       - uses: actions/checkout@v7
         with:
           sparse-checkout: /.github/pr-review/
