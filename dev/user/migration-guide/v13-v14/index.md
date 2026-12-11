@@ -267,6 +267,17 @@ The streams-bootstrap charts read the protocol of a port from `protocol` and ign
 +         protocol: UDP
 ```
 
+## Default streams-bootstrap chart version is 7.7.0
+
+Components without `version` now use chart 7.7.0. Consumer apps need 6.0.0 or newer, because older chart versions don't contain them. Set the version explicitly to keep an older chart.
+
+#### defaults.yaml
+
+```diff
+  streams-bootstrap:
++   version: 3.6.1
+```
+
 ## Custom components (Python API)
 
 - Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.
