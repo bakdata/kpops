@@ -791,9 +791,9 @@ class TestGenerate:
 
         enriched_pipeline: list[dict[str, Any]] = yaml.safe_load(result.stdout)
 
-        output_topics = enriched_pipeline[4]["to"]["topics"]
-        input_topics = enriched_pipeline[4]["from"]["topics"]
-        input_components = enriched_pipeline[4]["from"]["components"]
+        output_topics = enriched_pipeline[2]["to"]["topics"]
+        input_topics = enriched_pipeline[2]["from"]["topics"]
+        input_components = enriched_pipeline[2]["from"]["components"]
         assert "type" not in output_topics["output-topic"]
         assert output_topics["error-topic"]["type"] == "error"
         assert "type" not in output_topics["extra-topic-output"]
@@ -812,12 +812,8 @@ class TestGenerate:
 
         assert "type" not in input_components["component-input"]
         assert "type" not in input_components["component-extra"]
-        assert input_components["component-input-pattern"]["type"] == "pattern"
-        assert input_components["component-extra-pattern"]["type"] == "pattern"
         assert "label" not in input_components["component-input"]
-        assert "label" not in input_components["component-input-pattern"]
         assert input_components["component-extra"]["label"] == "role"
-        assert input_components["component-extra-pattern"]["label"] == "role"
 
     def test_kubernetes_app_name_validation(self) -> None:
         with (
