@@ -1,0 +1,9 @@
+  from: # Must not be null
+    topics: # read from topic
+      ${pipeline.name}-input-topic:
+        type: input # Implied when role is NOT specified
+      ${pipeline.name}-input-pattern-topic:
+        type: pattern # Implied to be an input pattern if `label` is undefined
+    components: # read from specific component
+      account-producer:
+        type: input # Implied when role is NOT specified
