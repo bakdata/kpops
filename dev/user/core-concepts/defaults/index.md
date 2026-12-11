@@ -94,6 +94,11 @@ The `defaults` codeblocks in this section contain the full set of settings that 
 >         type: input # Implied when role is NOT specified
 >       other-producer:
 >         label: some-role # Implies `type` to be extra
+>       component-as-input-pattern:
+>         type: pattern # Implied to be an input pattern if `label` is undefined
+>       component-as-extra-pattern:
+>         type: pattern # Implied to be an extra pattern if `label` is defined
+>         label: some-role
 >   # Topic(s) into which the component will write output
 >   to:
 >     topics:
@@ -196,6 +201,24 @@ The `defaults` codeblocks in this section contain the full set of settings that 
 > # Parent of: KafkaSinkConnector, KafkaSourceConnector
 > # Child of: KafkaApp
 > kafka-connector:
+>   # Topic(s) into which the component will write output
+>   to:
+>     topics:
+>       ${pipeline.name}-output-topic:
+>         type: output # Implied when role is NOT specified
+>       ${pipeline.name}-extra-topic:
+>         label: topic-role # Implies `type` to be extra; Will throw an error if `type` is defined
+>       ${pipeline.name}-error-topic:
+>         type: error
+>         # Currently KPOps supports Avro and JSON schemas.
+>         key_schema: key-schema # must implement SchemaProvider to use
+>         value_schema: value-schema
+>         partitions_count: 1
+>         replication_factor: 1
+>         configs: # https://kafka.apache.org/documentation/#topicconfigs
+>           cleanup.policy: compact
+>     models: # SchemaProvider is initiated with the values given here
+>       model: model
 >   # Full documentation on connectors: https://kafka.apache.org/documentation/#connectconfigs
 >   config: # required
 >     tasks.max: 1
@@ -212,22 +235,6 @@ The `defaults` codeblocks in this section contain the full set of settings that 
 > #
 > # Child of: KafkaConnector
 > kafka-source-connector:
->   # Topic(s) into which the component will write output
->   to:
->     topics:
->       ${pipeline.name}-output-topic:
->         type: output # Implied when role is NOT specified
->         # Currently KPOps supports Avro and JSON schemas.
->         key_schema: key-schema # must implement SchemaProvider to use
->         value_schema: value-schema
->         partitions_count: 1
->         replication_factor: 1
->         configs: # https://kafka.apache.org/documentation/#topicconfigs
->           cleanup.policy: compact
->       ${pipeline.name}-extra-topic:
->         label: topic-role # Implies `type` to be extra; Will throw an error if `type` is defined
->     models: # SchemaProvider is initiated with the values given here
->       model: model
 > ```
 
 ### [KafkaSinkConnector](<https://bakdata.github.io/kpops/dev/user/core-concepts/components/kafka-sink-connector/index.md>)
@@ -241,22 +248,26 @@ The `defaults` codeblocks in this section contain the full set of settings that 
 > #
 > # Child of: KafkaConnector
 > kafka-sink-connector:
+>   # No settings differ from `kafka-connector`
 >   from: # Must not be null
 >     topics: # read from topic
 >       ${pipeline.name}-input-topic:
 >         type: input # Implied when role is NOT specified
+>       ${pipeline.name}-extra-topic:
+>         label: topic-role # Implies `type` to be extra
 >       ${pipeline.name}-input-pattern-topic:
 >         type: pattern # Implied to be an input pattern if `label` is undefined
+>       ${pipeline.name}-extra-pattern-topic:
+>         type: pattern # Implied to be an extra pattern if `label` is defined
+>         label: some-role
 >     components: # read from specific component
 >       account-producer:
 >         type: input # Implied when role is NOT specified
->   # Topic(s) into which the component will write output
->   to:
->     topics:
->       ${pipeline.name}-dead-letter-topic:
->         type: error # dead letter queue, the only topic type of sink connectors
->         partitions_count: 1
->         replication_factor: 1
->         configs: # https://kafka.apache.org/documentation/#topicconfigs
->           cleanup.policy: compact
+>       other-producer:
+>         label: some-role # Implies `type` to be extra
+>       component-as-input-pattern:
+>         type: pattern # Implied to be an input pattern if `label` is undefined
+>       component-as-extra-pattern:
+>         type: pattern # Implied to be an extra pattern if `label` is defined
+>         label: some-role
 > ```

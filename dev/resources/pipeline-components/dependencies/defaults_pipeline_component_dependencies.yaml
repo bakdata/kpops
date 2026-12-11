@@ -12,19 +12,17 @@ helm-app.yaml:
 kafka-app.yaml:
 - prefix.yaml
 kafka-connector.yaml:
-- to-kafka-connector.yaml
+- to.yaml
 - config-kafka-connector.yaml
 kafka-sink-connector.yaml:
-- from_-kafka-sink-connector.yaml
-- to-kafka-sink-connector.yaml
-kafka-source-connector.yaml:
-- to-kafka-source-connector.yaml
+- from_.yaml
+kafka-source-connector.yaml: []
 kubernetes-app.yaml:
 - prefix.yaml
 - namespace.yaml
 - values-kubernetes-app.yaml
 producer-app.yaml:
-- to-producer-app.yaml
+- to.yaml
 - values-producer-app.yaml
 streams-app.yaml:
 - from_.yaml

@@ -21,6 +21,11 @@
         type: input # Implied when role is NOT specified
       other-producer:
         label: some-role # Implies `type` to be extra
+      component-as-input-pattern:
+        type: pattern # Implied to be an input pattern if `label` is undefined
+      component-as-extra-pattern:
+        type: pattern # Implied to be an extra pattern if `label` is defined
+        label: some-role
   # Topic(s) into which the component will write output
   to:
     topics:

@@ -26,6 +26,10 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >     topics:
 >       ${pipeline.name}-output-topic:
 >         type: output # Implied when role is NOT specified
+>       ${pipeline.name}-extra-topic:
+>         label: topic-role # Implies `type` to be extra; Will throw an error if `type` is defined
+>       ${pipeline.name}-error-topic:
+>         type: error
 >         # Currently KPOps supports Avro and JSON schemas.
 >         key_schema: key-schema # must implement SchemaProvider to use
 >         value_schema: value-schema
@@ -33,8 +37,6 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >         replication_factor: 1
 >         configs: # https://kafka.apache.org/documentation/#topicconfigs
 >           cleanup.policy: compact
->       ${pipeline.name}-extra-topic:
->         label: topic-role # Implies `type` to be extra; Will throw an error if `type` is defined
 >     models: # SchemaProvider is initiated with the values given here
 >       model: model
 >   namespace: namespace # required
