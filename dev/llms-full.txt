@@ -801,19 +801,6 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >       bootstrapServers: ${config.kafka_brokers}
 >       schemaRegistryUrl: ${config.schema_registry.url}
 >       groupId: consumer-group-id
->       inputTopics:
->         - topic1
->         - topic2
->       inputPattern: input-pattern
->       labeledInputTopics:
->         input_role1:
->           - input_topic1
->           - input_topic2
->         input_role2:
->           - input_topic3
->           - input_topic4
->       labeledInputPatterns:
->         pattern_role1: input_pattern1
 >       config:
 >         my.consumer.config: my.value
 >     nameOverride: override-with-this-name # kafka-app-specific
@@ -972,24 +959,6 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >       bootstrapServers: ${config.kafka_brokers}
 >       schemaRegistryUrl: ${config.schema_registry.url}
 >       groupId: consumer-producer-group-id
->       inputTopics:
->         - topic1
->         - topic2
->       outputTopic: output-topic
->       inputPattern: input-pattern
->       labeledInputTopics:
->         input_role1:
->           - input_topic1
->           - input_topic2
->         input_role2:
->           - input_topic3
->           - input_topic4
->       labeledInputPatterns:
->         pattern_role1: input_pattern1
->       labeledOutputTopics:
->         output_role1: output_topic1
->         output_role2: output_topic2
->       errorTopic: error-topic
 >       config:
 >         my.consumer.producer.config: my.value
 >       deleteOutput: false
@@ -1397,10 +1366,6 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >     kafka: # required, producer-app-specific
 >       bootstrapServers: ${config.kafka_brokers}
 >       schemaRegistryUrl: ${config.schema_registry.url}
->       outputTopic: output_topic
->       labeledOutputTopics:
->         output_role1: output_topic1
->         output_role2: output_topic2
 >     nameOverride: override-with-this-name # kafka-app-specific
 >     fullnameOverride: override-with-this-name # kafka-app-specific
 > ```
@@ -1517,24 +1482,6 @@ Configures a [streams-bootstrap](<https://github.com/bakdata/streams-bootstrap>)
 >       bootstrapServers: ${config.kafka_brokers}
 >       schemaRegistryUrl: ${config.schema_registry.url}
 >       applicationId: example-id
->       inputTopics:
->         - topic1
->         - topic2
->       outputTopic: output-topic
->       inputPattern: input-pattern
->       labeledInputTopics:
->         input_role1:
->           - input_topic1
->           - input_topic2
->         input_role2:
->           - input_topic3
->           - input_topic4
->       labeledInputPatterns:
->         pattern_role1: input_pattern1
->       labeledOutputTopics:
->         output_role1: output_topic1
->         output_role2: output_topic2
->       errorTopic: error-topic
 >       config:
 >         my.streams.config: my.value
 >       deleteOutput: false
@@ -1829,24 +1776,6 @@ The `defaults` codeblocks in this section contain the full set of settings that 
 >       bootstrapServers: ${config.kafka_brokers}
 >       schemaRegistryUrl: ${config.schema_registry.url}
 >       applicationId: example-id
->       inputTopics:
->         - topic1
->         - topic2
->       outputTopic: output-topic
->       inputPattern: input-pattern
->       labeledInputTopics:
->         input_role1:
->           - input_topic1
->           - input_topic2
->         input_role2:
->           - input_topic3
->           - input_topic4
->       labeledInputPatterns:
->         pattern_role1: input_pattern1
->       labeledOutputTopics:
->         output_role1: output_topic1
->         output_role2: output_topic2
->       errorTopic: error-topic
 >       config:
 >         my.streams.config: my.value
 >       deleteOutput: false
@@ -3240,6 +3169,87 @@ If you used a key only as a variable for a placeholder, use an environment varia
           type: output
 -         partitions_count: ${component.partitions}
 +         partitions_count: ${PARTITIONS}
+```
+
+## Topics are only set in `from` and `to`
+
+KPOps writes the topics from `from` and `to` into the Helm values and the connector config. Setting them there directly is no longer allowed.
+
+#### pipeline.yaml
+
+```diff
+  - type: streams-app
+    name: app
+-   values:
+-     kafka:
+-       inputTopics:
+-         - input
+-       labeledInputTopics:
+-         lookup:
+-           - lookup-input
+-       inputPattern: input-.*
+-       labeledInputPatterns:
+-         replay: replay-.*
+-       outputTopic: output
+-       labeledOutputTopics:
+-         audit: audit-output
+-       errorTopic: app-error
++   from:
++     topics:
++       input:
++         type: input
++       lookup-input:
++         label: lookup
++       input-.*:
++         type: pattern
++       replay-.*:
++         type: pattern
++         label: replay
++   to:
++     topics:
++       output:
++         type: output
++       audit-output:
++         label: audit
++       app-error:
++         type: error
+```
+
+```diff
+  - type: kafka-sink-connector
+    name: sink
+    config:
+      connector.class: io.confluent.connect.jdbc.JdbcSinkConnector
+-     topics: input
+-     errors.deadletterqueue.topic.name: sink-dead-letters
++   from:
++     topics:
++       input:
++         type: input
++   to:
++     topics:
++       sink-dead-letters:
++         type: error
+```
+
+## KPOps manages the dead letter topic of sink connectors
+
+The dead letter topic of a sink connector is now set in `to`, like other output topics. KPOps creates it on deploy and deletes it on clean. Previously, Kafka Connect created it and KPOps didn't delete it on cleanup. Set the replication factor in `to`.
+
+#### pipeline.yaml
+
+```diff
+  - type: kafka-sink-connector
+    name: sink
+    config:
+      connector.class: io.confluent.connect.jdbc.JdbcSinkConnector
+-     errors.deadletterqueue.topic.replication.factor: 3
+    to:
+      topics:
+        sink-dead-letters:
+          type: error
++         partitions_count: 1
++         replication_factor: 3
 ```
 
 ## Custom components (Python API)
