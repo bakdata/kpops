@@ -17,18 +17,7 @@ defaults:
 jobs:
   lint:
     name: Lint
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-26.04
-        python-version: ["3.14"]
-        include:
-          - python-version: "3.14"
-            os: ubuntu-26.04
-            format-for-github: true
-    runs-on: ${{ matrix.os }}
-
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
 
@@ -36,22 +25,31 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version-file: .tool-versions
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.14"
+
+      - name: Install tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        env:
+          MISE_NO_HOOKS: "1"
+        with:
+          version: ${{ vars.MISE_VERSION }}
+          install_args: "hk"
 
       - name: Check uv.lock
-        run: uv lock --check
+        run: uv run --frozen hk check --all --github-annotations --step uv-lock
 
       - name: Lint (ruff)
-        run: |
-          uv run --frozen ruff check . --config pyproject.toml --no-fix ${{ matrix.format-for-github && '--output-format=github' }}
+        run: uv run --frozen hk check --all --github-annotations --step ruff-check
 
       - name: Typing (ty)
-        run: |
-          uv run --frozen ty check ${{ matrix.format-for-github && '--output-format=github' }}
+        run: uv run --frozen hk check --all --github-annotations --step ty
+
+      - name: Validate hk.pkl
+        run: uv run --frozen hk check --all --github-annotations --step hk-validate
 
   format:
     name: Format
-    runs-on: [ubuntu-26.04]
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
 
@@ -60,11 +58,25 @@ jobs:
         with:
           version-file: .tool-versions
 
+      - name: Install tools
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        env:
+          MISE_NO_HOOKS: "1"
+        with:
+          version: ${{ vars.MISE_VERSION }}
+          install_args: "hk dprint"
+
       - name: ruff
-        run: uv run --frozen ruff format --check
+        run: uv run --frozen hk check --all --github-annotations --step ruff-format
 
       - name: dprint
-        uses: dprint/check@v2.7
+        run: uv run --frozen hk check --all --github-annotations --step dprint
+
+      - name: Remaining hk steps
+        run: uv run --frozen hk check --all --github-annotations
+          --skip-step uv-lock --skip-step ruff-check --skip-step ty
+          --skip-step ruff-format --skip-step dprint --skip-step jactionlint
+          --skip-step hk-validate
 
   test:
     name: Test
@@ -116,22 +128,22 @@ jobs:
           version: ${{ vars.MISE_VERSION }}
           install_args: "hk"
 
-      - name: Generate schema (kpops schema)
-        run: |
-          uv run --frozen -m hooks.gen_schema
-          git diff --quiet HEAD -- docs/docs/schema
+      - name: Generate schema
+        run: uv run --frozen hk run generate --all --github-annotations --step kpops-schema
 
-      - name: Generate CLI Usage docs (typer-cli)
-        run: uv run --frozen
-          hk fix --all --step kpops-docs-cli
+      - name: Generate CLI usage docs
+        run: uv run --frozen hk run generate --all --github-annotations --step kpops-docs-cli
 
-      - name: Generate Environment variable docs
-        run: uv run --frozen
-          hk fix --all --step kpops-docs-env-vars
+      - name: Generate environment variable docs
+        run: uv run --frozen hk run generate --all --github-annotations --step kpops-docs-env-vars
 
-      - name: Generate pipeline definitions
-        run: uv run --frozen
-          hk fix --all --step kpops-docs-components
+      - name: Generate pipeline component docs
+        run: uv run --frozen hk run generate --all --github-annotations --step kpops-docs-components
+
+      - name: Remaining generators
+        run: uv run --frozen hk run generate --all --github-annotations
+          --skip-step kpops-schema --skip-step kpops-docs-cli
+          --skip-step kpops-docs-env-vars --skip-step kpops-docs-components
 
       - name: Test docs build (zensical)
         run: uv run --frozen --group=docs

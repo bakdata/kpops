@@ -2,12 +2,9 @@ amends "hk:/Config.pkl"
 
 import "hk:/Builtins.pkl"
 
-// Generators import the whole package but their globs are narrower, so hk's locks
-// don't cover all inputs: wait for ruff explicitly. `stomp` (read locks) lets them
-// run in parallel, as their outputs are disjoint.
+// `stomp` (read locks) lets generators run in parallel, as their outputs are disjoint.
 local class Generator extends Step {
   stomp = true
-  depends = "ruff-format"
 }
 
 local py = "python -m"
@@ -17,7 +14,10 @@ local linters = new Mapping<String, Step> {
     glob = List("pyproject.toml", "uv.lock")
     check = "uv lock --check"
   }
-  ["ruff-check"] = Builtins.ruff
+  ["ruff-check"] = (Builtins.ruff) {
+    // hk parses diagnostics from ruff's `full` format, not the `grouped` one set in pyproject.toml
+    env { ["RUFF_OUTPUT_FORMAT"] = "full" }
+  }
   ["ruff-format"] = (Builtins.ruff_format) {
     depends = "ruff-check"
   }
@@ -27,10 +27,11 @@ local linters = new Mapping<String, Step> {
   ["dprint"] = (Builtins.dprint) {
     glob = List("*.json", "*.jsonc", "*.yaml", "*.yml", "*.md", "*.toml", "*.css")
   }
-  ["jactionlint"] {
-    glob = List(".github/**", "action.yaml")
-    check = "jactionlint --pyflakes="
-  }
+  ["jactionlint"] = Builtins.jactionlint
+  ["hk-validate"] = Builtins.hk_validate
+}
+
+local generators = new Mapping<String, Step> {
   ["kpops-schema"] = new Generator {
     glob = List("uv.lock", "kpops/**/*.py", "hooks/gen_schema.py")
     fix = "\(py) hooks.gen_schema"
@@ -65,9 +66,22 @@ local linters = new Mapping<String, Step> {
   }
 }
 
-steps = linters
+steps {
+  ...linters
+  // Generators import the whole package but their globs are narrower, so hk's locks
+  // don't cover all inputs: wait for ruff explicitly.
+  for (name, step in generators) {
+    [name] = (step) { depends = "ruff-format" }
+  }
+}
 
 hooks {
+  // CI fails when a generator changes a file
+  ["generate"] {
+    fix = true
+    fail_on_fix = true
+    steps = generators
+  }
   ["post-checkout"] {
     steps {
       ["deps"] {
