@@ -25,14 +25,9 @@ These variables take precedence over the settings in `config.yaml`. Variables ma
 | KPOPS\_KAFKA\_REST\_\_TIMEOUT | 30 | False | Operation timeout in seconds. | kafka\_rest.timeout |
 | KPOPS\_KAFKA\_CONNECT\_\_URL | http://localhost:8083/ | False | Address of Kafka Connect. | kafka\_connect.url |
 | KPOPS\_KAFKA\_CONNECT\_\_TIMEOUT | 30 | False | Operation timeout in seconds. | kafka\_connect.timeout |
-| KPOPS\_CREATE\_NAMESPACE | False | False | Flag for `helm upgrade --install`. Create the release namespace if not present. | create\_namespace |
-| KPOPS\_HELM\_CONFIG\_\_CONTEXT |  | False | Name of kubeconfig context (`--kube-context`) | helm\_config.context |
-| KPOPS\_HELM\_CONFIG\_\_DEBUG | False | False | Run Helm in Debug mode | helm\_config.debug |
-| KPOPS\_HELM\_CONFIG\_\_API\_VERSION |  | False | Kubernetes API version used for `Capabilities.APIVersions` | helm\_config.api\_version |
-| KPOPS\_HELM\_CONFIG\_\_TIMEOUT |  | False | Helm flag --timeout. Duration to wait for any individual Kubernetes operation | helm\_config.timeout |
-| KPOPS\_HELM\_CONFIG\_\_FORCE\_REPLACE | False | False | Helm flag --force-replace. Forces resource updates by replacement | helm\_config.force\_replace |
-| KPOPS\_HELM\_CONFIG\_\_SERVER\_SIDE | auto | False | Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases | helm\_config.server\_side |
-| KPOPS\_HELM\_CONFIG\_\_FORCE\_CONFLICTS | False | False | Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server- side apply overwrites fields managed by other tools | helm\_config.force\_conflicts |
+| KPOPS\_HELM\_\_CONTEXT |  | False | Name of kubeconfig context (`--kube-context`) | helm.context |
+| KPOPS\_HELM\_\_DEBUG | False | False | Run Helm in Debug mode | helm.debug |
+| KPOPS\_HELM\_\_API\_VERSION |  | False | Kubernetes API version used for `Capabilities.APIVersions` | helm.api\_version |
 | KPOPS\_RETAIN\_CLEAN\_JOBS | False | False | Whether to retain clean up jobs in the cluster or uninstall the, after completion. | retain\_clean\_jobs |
 | KPOPS\_STRIMZI\_TOPIC |  | False | Configuration for Strimzi Kafka Topics. | strimzi\_topic |
 | KPOPS\_OPERATION\_MODE | managed | False | The operation mode of KPOps (managed, manifest, argo). | operation\_mode |
@@ -84,35 +79,15 @@ These variables take precedence over the settings in `config.yaml`. Variables ma
 > # kafka_connect.timeout
 > # Operation timeout in seconds.
 > KPOPS_KAFKA_CONNECT__TIMEOUT=30
-> # create_namespace
-> # Flag for `helm upgrade --install`. Create the release namespace if
-> # not present.
-> KPOPS_CREATE_NAMESPACE=False
-> # helm_config.context
+> # helm.context
 > # Name of kubeconfig context (`--kube-context`)
-> KPOPS_HELM_CONFIG__CONTEXT # No default value, not required
-> # helm_config.debug
+> KPOPS_HELM__CONTEXT # No default value, not required
+> # helm.debug
 > # Run Helm in Debug mode
-> KPOPS_HELM_CONFIG__DEBUG=False
-> # helm_config.api_version
+> KPOPS_HELM__DEBUG=False
+> # helm.api_version
 > # Kubernetes API version used for `Capabilities.APIVersions`
-> KPOPS_HELM_CONFIG__API_VERSION # No default value, not required
-> # helm_config.timeout
-> # Helm flag --timeout. Duration to wait for any individual Kubernetes
-> # operation
-> KPOPS_HELM_CONFIG__TIMEOUT # No default value, not required
-> # helm_config.force_replace
-> # Helm flag --force-replace. Forces resource updates by replacement
-> KPOPS_HELM_CONFIG__FORCE_REPLACE=False
-> # helm_config.server_side
-> # Helm flag --server-side (requires Helm 4.0.5 or later). Apply
-> # changes on the server instead of the client. `auto` keeps the method
-> # of the previous release and uses server-side apply for new releases
-> KPOPS_HELM_CONFIG__SERVER_SIDE=auto
-> # helm_config.force_conflicts
-> # Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server-
-> # side apply overwrites fields managed by other tools
-> KPOPS_HELM_CONFIG__FORCE_CONFLICTS=False
+> KPOPS_HELM__API_VERSION # No default value, not required
 > # retain_clean_jobs
 > # Whether to retain clean up jobs in the cluster or uninstall the,
 > # after completion.
