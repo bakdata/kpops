@@ -25,19 +25,11 @@ Can be used to deploy any app in Kubernetes using Helm, for example, a REST serv
 >   repo_config:
 >     repository_name: bakdata-streams-bootstrap # required
 >     url: https://bakdata.github.io/streams-bootstrap/ # required
->     repo_auth:
+>     repo_auth_flags:
 >       username: user
 >       password: pass
 >       ca_file: /home/user/path/to/ca-file
 >       insecure_skip_tls_verify: false
->   # Helm options for `helm upgrade --install` (optional)
->   # Set them for all components under `helm-app` in defaults.yaml
->   helm_config:
->     create_namespace: false
->     timeout: 5m0s
->     force_replace: false
->     server_side: auto # true, false or auto, requires Helm 4.0.5 or later unless auto
->     force_conflicts: false # requires Helm 4.0.5 or later
 >   version: "1.0.0" # Helm chart version
 >   values: # required
 >     image: exampleImage # Example

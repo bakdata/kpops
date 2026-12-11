@@ -1,8 +1,0 @@
-  # Helm options for `helm upgrade --install` (optional)
-  # Set them for all components under `helm-app` in defaults.yaml
-  helm_config:
-    create_namespace: false
-    timeout: 5m0s
-    force_replace: false
-    server_side: auto # true, false or auto, requires Helm 4.0.5 or later unless auto
-    force_conflicts: false # requires Helm 4.0.5 or later
