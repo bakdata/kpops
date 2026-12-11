@@ -54,9 +54,9 @@
       errorTopic: resources-custom-config-app2-error
       config:
         large.message.id.generator: com.bakdata.kafka.MurmurHashIdGenerator
-    statefulSet: false
     labels:
       pipeline: resources-custom-config
+    statefulSet: false
   helm_release_name: resources-custom-config-app2
   helm_name_override: resources-custom-config-app2
 

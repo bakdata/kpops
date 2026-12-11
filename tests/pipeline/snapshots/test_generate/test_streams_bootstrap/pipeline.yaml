@@ -30,6 +30,7 @@
       STR: fake-arg-value
     files:
       log4j2.xml:
+        mountPath: app/resources
         content: |
           <?xml version="1.0" encoding="UTF-8"?>
           <Configuration>
@@ -44,7 +45,6 @@
                   </Root>
               </Loggers>
           </Configuration>
-        mountPath: app/resources
     schedule: 30 3/8 * * *
   helm_release_name: resources-streams-bootstrap-my-producer-app
   helm_name_override: resources-streams-bootstrap-my-producer-app
@@ -110,6 +110,7 @@
       CONVERT_XML: true
     files:
       log4j2.xml:
+        mountPath: app/resources
         content: |
           <?xml version="1.0" encoding="UTF-8"?>
           <Configuration>
@@ -124,7 +125,6 @@
                   </Root>
               </Loggers>
           </Configuration>
-        mountPath: app/resources
     javaOptions:
       maxRAMPercentage: 85
       others: []

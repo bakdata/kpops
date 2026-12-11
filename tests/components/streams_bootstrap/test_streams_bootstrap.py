@@ -20,7 +20,9 @@ from kpops.components.common.kubernetes_model import (
     ResourceDefinition,
 )
 from kpops.components.streams_bootstrap.base import StreamsBootstrap
-from kpops.components.streams_bootstrap.model import StreamsBootstrapValues
+from kpops.components.streams_bootstrap.consumer.model import ConsumerAppValues
+from kpops.components.streams_bootstrap.model import PortConfig, StreamsBootstrapValues
+from kpops.components.streams_bootstrap.streams.model import StreamsAppValues
 
 
 @pytest.mark.usefixtures("mock_env")
@@ -370,3 +372,58 @@ class TestStreamsBootstrap:
             },
         )
         assert model.values.secret_files_refs
+
+    @pytest.mark.parametrize("values_cls", [StreamsAppValues, ConsumerAppValues])
+    def test_chart_values_round_trip(
+        self, values_cls: type[StreamsBootstrapValues]
+    ) -> None:
+        values = {
+            "image": "app",
+            "kafka": {
+                "bootstrapServers": "localhost:9092",
+                "staticMembership": True,
+                "stateDir": "/state",
+                "deleteOutput": True,
+            },
+            "replicaCount": 2,
+            "annotations": {"a": "b"},
+            "labels": {"c": "d"},
+            "envValueFrom": {"NODE": {"fieldRef": {"fieldPath": "spec.nodeName"}}},
+            "serviceAccountName": "sa",
+            "priorityClassName": "high",
+            "terminationGracePeriodSeconds": 60,
+            "restartPolicy": "Never",
+            "backoffLimit": 3,
+            "ports": [{"containerPort": 8080, "name": "http", "protocol": "UDP"}],
+            "files": {"log4j2.xml": {"mountPath": "app/resources", "content": "x"}},
+            "secretRefs": {"SECRET": {"name": "secret", "key": "key"}},
+            "secretFilesRefs": [
+                {"name": "secret", "volume": "vol", "mountPath": "/etc", "subPath": "p"}
+            ],
+            "autoscaling": {
+                "enabled": True,
+                "initialCooldownPeriod": 10,
+                "fallback": {"failureThreshold": 3, "replicas": 2},
+                "restoreToOriginalReplicaCount": True,
+                "behavior": {"scaleDown": {"stabilizationWindowSeconds": 300}},
+                "kafkaTrigger": {
+                    "metadata": {"activationLagThreshold": "100"},
+                    "authenticationRef": {"name": "kafka-auth"},
+                    "metricType": "AverageValue",
+                    "useCachedMetrics": True,
+                },
+            },
+        }
+        model = values_cls.model_validate(values)
+        assert model.model_extra == {}
+        assert (
+            model.model_dump(by_alias=True, exclude_none=True, exclude_defaults=True)
+            == values
+        )
+
+    def test_ports_reject_schema(self) -> None:
+        with pytest.raises(
+            ValidationError,
+            match=r"'schema' is not supported, use 'protocol' instead\.",
+        ):
+            PortConfig.model_validate({"containerPort": 8080, "schema": "UDP"})

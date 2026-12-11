@@ -11,11 +11,9 @@ class ConsumerProducerConfig(ConsumerConfig):
     """consumerproducer-app kafka section.
 
     :param error_topic: Error topic, defaults to None
-    :param delete_output: Whether the output topics with their associated schemas and the consumer group should be deleted during the cleanup, defaults to None
     """
 
     error_topic: SkipJsonSchema[KafkaTopicStr | None] = None
-    delete_output: bool | None = None
 
 
 class ConsumerProducerAppValues(BaseConsumerAppValues[ConsumerProducerConfig]):

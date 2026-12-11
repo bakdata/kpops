@@ -34,6 +34,8 @@ class StreamsConfig(KafkaConfig):
     :param labeled_input_patterns: Extra input patterns, defaults to {}
     :param error_topic: Error topic, defaults to None
     :param config: Configuration, defaults to {}
+    :param static_membership: Whether to use Kafka static group membership.
+    :param state_dir: Directory for Kafka Streams state.
     :param delete_output: Whether the output topics with their associated schemas and the consumer group should be deleted during the cleanup, defaults to None
     """
 
@@ -58,6 +60,8 @@ class StreamsConfig(KafkaConfig):
     labeled_input_patterns: SkipJsonSchema[SerializeAsOptional[dict[str, str]]] = {}
     error_topic: SkipJsonSchema[KafkaTopicStr | None] = None
     config: SerializeAsOptional[dict[str, Any]] = {}
+    static_membership: bool | None = None
+    state_dir: str | None = None
     delete_output: bool | None = None
 
     @pydantic.field_validator("input_topics", mode="before")
@@ -114,7 +118,6 @@ class StreamsAppValues(StreamsBootstrapValues[StreamsConfig]):
     :param persistence: Configuration for persistent volume to store the state of the streams app.
     :param prometheus: Configuration for Prometheus JMX Exporter.
     :param jmx: Configuration for JMX Exporter.
-    :param termination_grace_period_seconds: Delay for graceful application shutdown in seconds: https://pracucci.com/graceful-shutdown-of-kubernetes-pods.html
     """
 
     kafka: StreamsConfig = StreamsConfig()
@@ -123,6 +126,5 @@ class StreamsAppValues(StreamsBootstrapValues[StreamsConfig]):
     persistence: PersistenceConfig | None = None
     prometheus: PrometheusExporterConfig | None = None
     jmx: JMXConfig | None = None
-    termination_grace_period_seconds: int | None = None
 
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="allow")

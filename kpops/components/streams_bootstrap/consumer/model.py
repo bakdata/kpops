@@ -28,6 +28,9 @@ class ConsumerConfig(KafkaConfig):
     :param labeled_input_topics: Extra input topics, defaults to {}
     :param labeled_input_patterns: Extra input patterns, defaults to {}
     :param config: Configuration, defaults to {}
+    :param static_membership: Whether to use Kafka static group membership.
+    :param state_dir: Directory for Kafka consumer state.
+    :param delete_output: Whether the cleanup deletes the consumer group and any output topics with their schemas instead of only resetting the offsets, defaults to None
     """
 
     group_id: str | None = Field(default=None, title="Unique consumer group ID")
@@ -50,6 +53,9 @@ class ConsumerConfig(KafkaConfig):
     ] = {}
     labeled_input_patterns: SkipJsonSchema[SerializeAsOptional[dict[str, str]]] = {}
     config: SerializeAsOptional[dict[str, Any]] = {}
+    static_membership: bool | None = None
+    state_dir: str | None = None
+    delete_output: bool | None = None
 
     @pydantic.field_validator("input_topics", mode="before")
     @classmethod
@@ -106,7 +112,6 @@ class BaseConsumerAppValues[K: ConsumerConfig = ConsumerConfig](
     :param persistence: Configuration for persistent volume to store the state of the consumer app.
     :param prometheus: Configuration for Prometheus JMX Exporter.
     :param jmx: Configuration for JMX Exporter.
-    :param termination_grace_period_seconds: Delay for graceful application shutdown in seconds: https://pracucci.com/graceful-shutdown-of-kubernetes-pods.html
     """
 
     autoscaling: StreamsAppAutoScaling | None = None
@@ -114,7 +119,6 @@ class BaseConsumerAppValues[K: ConsumerConfig = ConsumerConfig](
     persistence: PersistenceConfig | None = None
     prometheus: PrometheusExporterConfig | None = None
     jmx: JMXConfig | None = None
-    termination_grace_period_seconds: int | None = None
 
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="allow")
 

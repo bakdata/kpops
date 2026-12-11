@@ -250,6 +250,23 @@ KPOps used the output topic name of the component as the pattern. Use `from.topi
 +         type: pattern
 ```
 
+## Port protocol is set with `protocol`
+
+The streams-bootstrap charts read the protocol of a port from `protocol` and ignore `schema`. Kubernetes therefore always used TCP.
+
+#### pipeline.yaml
+
+```diff
+  - type: streams-app
+    name: app
+    values:
+      ports:
+        - containerPort: 8080
+          name: http
+-         schema: UDP
++         protocol: UDP
+```
+
 ## Custom components (Python API)
 
 - Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.
@@ -259,6 +276,7 @@ KPOps used the output topic name of the component as the pattern. Use `from.topi
 + mocker.patch.object(type(component), "destroy")
 ```
 
+- `PortConfig.schema_` has been renamed to `protocol`.
 - The Helm deploy options moved from the KPOps config to `component.helm_config`. The other Helm options are in `get_config().helm`.
 - `HelmApp.timeout` has been removed.
 - `HelmFlags` has been replaced by one flags class per Helm command. Flags that all commands use are in `HelmChartFlags`.

@@ -12,6 +12,7 @@ from kpops.components.common.kubernetes_model import (
     ImagePullPolicy,
     ProtocolSchema,
     Resources,
+    RestartPolicy,
     ServiceType,
     Toleration,
 )
@@ -32,17 +33,22 @@ class PortConfig(CamelCaseConfigModel, DescConfigModel):
 
     :param container_port: Number of the port to expose.
     :param name: Services can reference port by name (optional).
-    :param schema: Protocol for port. Must be UDP, TCP, or SCTP.
+    :param protocol: Protocol for port. Must be UDP, TCP, or SCTP.
     :param service_port: Number of the port of the service (optional)
     """
 
     container_port: int
     name: str | None = None
-    schema_: ProtocolSchema = Field(
-        default=ProtocolSchema.TCP,
-        alias="schema",  # because schema is already a builtin of Pydantic
-    )
+    protocol: ProtocolSchema | None = None
     service_port: int | None = None
+
+    @pydantic.model_validator(mode="before")
+    @classmethod
+    def reject_schema(cls, values: Any) -> Any:
+        if isinstance(values, dict) and "schema" in values:
+            msg = "'schema' is not supported, use 'protocol' instead."
+            raise ValueError(msg)
+        return values
 
 
 class ServiceConfig(CamelCaseConfigModel, DescConfigModel):
@@ -67,6 +73,45 @@ class JavaOptions(CamelCaseConfigModel, DescConfigModel):
 
     max_RAM_percentage: int | None = None
     others: list[str] = []
+
+
+class FileConfig(CamelCaseConfigModel, DescConfigModel):
+    """File to mount for the app.
+
+    :param mount_path: Directory in which the file is mounted.
+    :param content: File content. Can also be set with --set-file.
+    """
+
+    mount_path: str
+    content: str | None = None
+
+
+class SecretRef(CamelCaseConfigModel, DescConfigModel):
+    """Reference to a key of an existing secret.
+
+    :param name: Name of the secret.
+    :param key: Key in the secret.
+    """
+
+    name: str
+    key: str
+
+
+class SecretFilesRef(CamelCaseConfigModel, DescConfigModel):
+    """Existing secret mounted as a volume.
+
+    :param name: Name of the secret.
+    :param volume: Name of the volume.
+    :param mount_path: Path at which the volume is mounted.
+    :param read_only: Whether to mount the volume read-only.
+    :param sub_path: Path within the volume to mount.
+    """
+
+    name: str
+    volume: str
+    mount_path: str
+    read_only: bool | None = None
+    sub_path: str | None = None
 
 
 def serialize_labeled_output_topics(
@@ -142,16 +187,25 @@ class StreamsBootstrapValues[K: KafkaConfig = KafkaConfig](
     :param configuration_env_prefix: Prefix for environment variables to use that should be parsed as command line arguments.
     :param command_line: Map of command line arguments passed to the streams app.
     :param env: Custom environment variables.
+    :param env_value_from: Custom environment variables from the Downward API. Map key is used as environment variable name. Value is a Kubernetes EnvVarSource.
     :param secrets: Custom secret environment variables. Prefix with configurationEnvPrefix in order to pass secrets to command line or prefix with KAFKA_ to pass secrets to Kafka Streams configuration.
     :param secret_refs: Inject existing secrets as environment variables. Map key is used as environment variable name. Value consists of secret name and key.
     :param secret_files_refs: Mount existing secrets as volumes
     :param files: Map of files to mount for the app. File will be mounted as $value.mountPath/$key. $value.content denotes file content (recommended to be used with --set-file).
+    :param annotations: Map of custom annotations to attach to the deployment.
+    :param labels: Map of custom labels to attach to the deployment.
     :param pod_annotations: Map of custom annotations to attach to the pod spec.
     :param pod_labels: Map of custom labels to attach to the pod spec.
     :param liveness_probe: See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#probe-v1-core
     :param readiness_probe: See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#probe-v1-core
     :param affinity: Map to configure pod affinities https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity.
     :param tolerations: Array containing taint references. When defined, pods can run on nodes, which would otherwise deny scheduling.
+    :param service_account_name: Name of the service account to run the pods with.
+    :param priority_class_name: See https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/
+    :param replica_count: Number of replicas.
+    :param termination_grace_period_seconds: Delay for graceful application shutdown in seconds: https://pracucci.com/graceful-shutdown-of-kubernetes-pods.html
+    :param restart_policy: See https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy
+    :param backoff_limit: The number of times to restart an unsuccessful job.
     """
 
     image: str
@@ -168,17 +222,26 @@ class StreamsBootstrapValues[K: KafkaConfig = KafkaConfig](
     configuration_env_prefix: str | None = None
     command_line: SerializeAsOptional[dict[str, str | bool | int | float]] = {}
     env: SerializeAsOptional[dict[str, str]] = {}
+    env_value_from: SerializeAsOptional[dict[str, dict[str, Any]]] = {}
     secrets: SerializeAsOptional[dict[str, str]] = {}
-    secret_refs: SerializeAsOptional[dict[str, Any]] = {}
-    secret_files_refs: SerializeAsOptional[list[dict[str, Any]]] = []
-    files: SerializeAsOptional[dict[str, Any]] = {}
+    secret_refs: SerializeAsOptional[dict[str, SecretRef]] = {}
+    secret_files_refs: SerializeAsOptional[list[SecretFilesRef]] = []
+    files: SerializeAsOptional[dict[str, FileConfig]] = {}
     java_options: JavaOptions | None = None
+    annotations: SerializeAsOptional[dict[str, str]] = {}
+    labels: SerializeAsOptional[dict[str, str]] = {}
     pod_annotations: SerializeAsOptional[dict[str, str]] = {}
     pod_labels: SerializeAsOptional[dict[str, str]] = {}
     liveness_probe: SerializeAsOptional[dict[str, Any]] = {}
     readiness_probe: SerializeAsOptional[dict[str, Any]] = {}
     affinity: Affinity | None = None
     tolerations: SerializeAsOptional[list[Toleration]] = []
+    service_account_name: str | None = None
+    priority_class_name: str | None = None
+    replica_count: int | None = None
+    termination_grace_period_seconds: int | None = None
+    restart_policy: RestartPolicy | None = None
+    backoff_limit: int | None = None
 
     @pydantic.model_validator(mode="before")
     @classmethod

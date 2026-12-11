@@ -111,6 +111,7 @@
         memory: 3G
     commandLine:
       TYPE: nothing
+    replicaCount: 4
     autoscaling:
       enabled: true
       lagThreshold: 10000
@@ -119,7 +120,6 @@
       topics:
         - resources-pipeline-with-envs-filter
     statefulSet: false
-    replicaCount: 4
   helm_release_name: resources-pipeline-with-envs-filter
   helm_name_override: resources-pipeline-with-envs-filter
 
