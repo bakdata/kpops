@@ -21,7 +21,6 @@ class Section(IntEnum):
     :cvar ARTIFACT: What is deployed
     :cvar CUSTOM: Default for fields without a section
     :cvar CONFIG: Configuration of the deployed artifact
-    :cvar EXTRA: Undeclared extra fields, sorted alphabetically
     :cvar DERIVED: Default for computed fields without a section
     """
 
@@ -33,7 +32,6 @@ class Section(IntEnum):
     ARTIFACT = auto()
     CUSTOM = auto()
     CONFIG = auto()
-    EXTRA = auto()
     DERIVED = auto()
 
 
@@ -80,16 +78,10 @@ def field_order(model: type[BaseModel]) -> dict[str, tuple[Section, int]]:
 
 def section_sort_key(
     model: type[BaseModel],
-) -> Callable[[str], tuple[Section, int | str]]:
+) -> Callable[[str], tuple[Section, int]]:
     """Create a sort key for the serialized field names of a model.
 
     :param model: Model class
-    :returns: Sort key, unknown names are treated as extra fields
+    :returns: Sort key
     """
-    order = field_order(model)
-
-    def key(name: str) -> tuple[Section, int | str]:
-        section, position = order.get(name, (Section.EXTRA, 0))
-        return section, name if section is Section.EXTRA else position
-
-    return key
+    return field_order(model).__getitem__

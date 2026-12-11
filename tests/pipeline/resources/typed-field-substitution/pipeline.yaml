@@ -1,7 +1,5 @@
 - type: streams-app
   name: app
-  partitions: 3
-  replicas: 2
   namespace: example-namespace
   values:
     image: example-image
@@ -9,4 +7,4 @@
     topics:
       output:
         type: output
-        partitions_count: ${component.partitions}
+        partitions_count: ${PARTITIONS}
