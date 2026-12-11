@@ -63,34 +63,7 @@ helm-app:
       username: user
 ```
 
-## Unknown keys are rejected
-
-Components no longer accept keys they don't define. Previously, KPOps ignored them and only printed them in the generated output. Free-form sections such as `values` and the connector `config` still accept any key.
-
-If you used a key only as a variable for a placeholder, use an environment variable instead.
-
-#### pipeline.yaml
-
-```diff
-  - type: streams-app
-    name: app
--   partitions: 3
-    to:
-      topics:
-        output:
-          type: output
--         partitions_count: ${component.partitions}
-+         partitions_count: ${PARTITIONS}
-```
-
 ## Custom components (Python API)
-
-- Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.
-
-```diff
-- component.destroy = mocker.AsyncMock()
-+ mocker.patch.object(type(component), "destroy")
-```
 
 - The Helm deploy options moved from the KPOps config to `component.helm_config`. The other Helm options are in `get_config().helm`.
 - `HelmApp.timeout` has been removed.
