@@ -145,6 +145,15 @@ jobs:
           --skip-step kpops-schema --skip-step kpops-docs-cli
           --skip-step kpops-docs-env-vars --skip-step kpops-docs-components
 
+      # fail_on_fix only sees files that existed before the generators ran
+      - name: Check generated files are committed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Generated files differ from the commit, run 'hk fix --all' and commit the result"
+            git status --short
+            exit 1
+          fi
+
       - name: Test docs build (zensical)
         run: uv run --frozen --group=docs
           zensical build -f docs/mkdocs.yml

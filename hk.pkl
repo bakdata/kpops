@@ -27,7 +27,9 @@ local linters = new Mapping<String, Step> {
   ["dprint"] = (Builtins.dprint) {
     glob = List("*.json", "*.jsonc", "*.yaml", "*.yml", "*.md", "*.toml", "*.css")
   }
-  ["jactionlint"] = Builtins.jactionlint
+  ["jactionlint"] = (Builtins.jactionlint) {
+    glob = Builtins.jactionlint.glob + List("action.yaml")
+  }
   ["hk-validate"] = Builtins.hk_validate
 }
 
