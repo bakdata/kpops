@@ -40,7 +40,6 @@ updates:
         exclude-patterns:
           - "pytest-snapshot"
           - "ruff"
-          - "ty"
         update-types:
           - "minor"
           - "patch"
