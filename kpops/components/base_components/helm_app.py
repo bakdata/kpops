@@ -11,15 +11,13 @@ from kpops.component_handlers.helm.dry_run_handler import DryRunHandler
 from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.helm_diff import HelmDiff
 from kpops.component_handlers.helm.model import (
-    DEFAULT_HELM_TIMEOUT,
     HelmChartFlags,
     HelmDiffConfig,
+    HelmReleaseConfig,
     HelmRepoConfig,
     HelmTemplateFlags,
     HelmUpgradeInstallFlags,
     RepoAuthFlags,
-    ServerSideApply,
-    validate_server_side_apply,
 )
 from kpops.component_handlers.helm.utils import (
     create_helm_name_override,
@@ -77,61 +75,50 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
         deploying the component, defaults to None this means that the command "helm repo add" is not called and Helm
         expects a path to local Helm chart.
     :param diff_config: Helm diff config
+    :param helm_config: Helm options for deploying the release
     :param version: Helm chart version, defaults to None
     :param values: Helm app values
-    :param timeout: Timeout for Helm operations to finish
-    :param server_side: Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config
-    :param force_conflicts: Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config
     """
 
     repo_config: Annotated[SkipGenerate[HelmRepoConfig | None], Section.ARTIFACT] = None
     diff_config: Annotated[SkipGenerate[HelmDiffConfig], Section.ARTIFACT] = (
         HelmDiffConfig()
     )
+    helm_config: Annotated[SkipGenerate[HelmReleaseConfig], Section.ARTIFACT] = (
+        HelmReleaseConfig()
+    )
     version: Annotated[str | None, Section.ARTIFACT] = None
-    timeout: Annotated[str | None, Section.ARTIFACT] = None
-    server_side: Annotated[ServerSideApply | None, Section.ARTIFACT] = None
-    force_conflicts: Annotated[bool | None, Section.ARTIFACT] = None
     values: V
 
     _wait_for_jobs: ClassVar[bool] = False
+
+    @pydantic.model_validator(mode="before")
+    @classmethod
+    def reject_timeout(cls, data: Any) -> Any:
+        if (
+            isinstance(data, dict)
+            and "timeout" in data
+            and "timeout" not in cls.model_fields
+        ):
+            msg = "`timeout` has moved to `helm_config.timeout` of the component."
+            raise ValueError(msg)
+        return data
 
     @property
     def helm_repo_config(self) -> HelmRepoConfig | None:
         """Helm chart repo configuration used for Helm operations."""
         return self.repo_config
 
-    @override
-    def _validate_custom(self) -> None:
-        super()._validate_custom()
-        validate_server_side_apply(
-            server_side=self._resolved_server_side,
-            force_conflicts=self._resolved_force_conflicts,
-            force_replace=get_config().helm_config.force_replace,
-        )
-
-    @property
-    def _resolved_server_side(self) -> ServerSideApply:
-        if self.server_side is not None:
-            return self.server_side
-        return get_config().helm_config.server_side
-
-    @property
-    def _resolved_force_conflicts(self) -> bool:
-        if self.force_conflicts is not None:
-            return self.force_conflicts
-        return get_config().helm_config.force_conflicts
-
     @cached_property
     def _helm(self) -> Helm:
         """Helm object that contains component-specific config such as repo."""
-        helm = Helm(get_config().helm_config)
+        helm = Helm(get_config().helm)
         repo_config = self.helm_repo_config
         if repo_config is not None:
             helm.add_repo(
                 repo_config.repository_name,
                 repo_config.url,
-                repo_config.repo_auth_flags,
+                repo_config.repo_auth,
             )
         return helm
 
@@ -170,9 +157,7 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
         repo_config = self.helm_repo_config
         return HelmChartFlags(
             repo_auth=(
-                repo_config.repo_auth_flags.model_copy()
-                if repo_config
-                else RepoAuthFlags()
+                repo_config.repo_auth.model_copy() if repo_config else RepoAuthFlags()
             ),
             version=self.version,
         )
@@ -182,7 +167,7 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
         """Return flags for Helm template command."""
         return HelmTemplateFlags(
             chart_flags=self.chart_flags,
-            api_version=get_config().helm_config.api_version,
+            api_version=get_config().helm.api_version,
         )
 
     @override
@@ -203,15 +188,14 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
     @property
     def deploy_flags(self) -> HelmUpgradeInstallFlags:
         """Return flags for Helm upgrade install command."""
-        helm_config = get_config().helm_config
         return HelmUpgradeInstallFlags(
             chart_flags=self.chart_flags,
-            create_namespace=get_config().create_namespace,
-            force=helm_config.force_replace,
-            timeout=self.timeout or helm_config.timeout or DEFAULT_HELM_TIMEOUT,
+            create_namespace=self.helm_config.create_namespace,
+            force_replace=self.helm_config.force_replace,
+            timeout=self.helm_config.timeout,
             wait_for_jobs=self._wait_for_jobs,
-            server_side=self._resolved_server_side,
-            force_conflicts=self._resolved_force_conflicts,
+            server_side=self.helm_config.server_side,
+            force_conflicts=self.helm_config.force_conflicts,
         )
 
     @override
@@ -249,18 +233,3 @@ class HelmApp[V: HelmAppValues = HelmAppValues](KubernetesApp[V]):
         if self.values.fullname_override is None:
             self.values.fullname_override = name_override
         return self.values.model_dump()
-
-    def print_helm_diff(self, stdout: str) -> None:
-        """Print the diff of the last and current release of this component.
-
-        :param stdout: The output of a Helm command that installs or upgrades the release
-        """
-        current_release = list(
-            self._helm.get_manifest(self.helm_release_name, self.namespace)
-        )
-        if current_release:
-            log.info("Helm release already exists", release=self.helm_release_name)
-        else:
-            log.info("Helm release does not exist", release=self.helm_release_name)
-        new_release = Helm.load_manifest(stdout)
-        self._helm_diff.log_helm_diff(log, current_release, new_release)

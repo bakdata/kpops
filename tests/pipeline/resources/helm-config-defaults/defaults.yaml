@@ -1,0 +1,4 @@
+helm-app:
+  helm_config:
+    create_namespace: true
+    timeout: 10m

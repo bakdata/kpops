@@ -254,6 +254,19 @@ class TestGenerate:
         assert topic.partitions_count == 3
         assert topic.replication_factor == replication_factor
 
+    def test_helm_config_from_defaults(self) -> None:
+        pipeline = kpops.generate(
+            RESOURCE_PATH / "helm-config-defaults" / PIPELINE_YAML,
+        )
+        default_app, slow_app = pipeline.components
+        assert isinstance(default_app, ProducerApp)
+        assert isinstance(slow_app, ProducerApp)
+        assert default_app.deploy_flags.timeout == "10m"
+        assert default_app.deploy_flags.create_namespace is True
+        assert slow_app.deploy_flags.timeout == "30m"
+        assert slow_app.deploy_flags.create_namespace is True
+        assert slow_app._cleaner.deploy_flags.timeout == "30m"
+
     def test_unresolved_placeholder_in_typed_topic_field(self) -> None:
         with pytest.raises(ParsingException) as exc_info:
             kpops.generate(
