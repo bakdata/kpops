@@ -153,10 +153,8 @@ select = [
   "C4", # flake8-comprehensions
   "T10", # flake8-debugger
   "EM", # flake8-errmsg
-  "FA", # flake8-future-annotations
   "ISC", # flake8-implicit-str-concat
   "ICN", # flake8-import-conventions
-  "INP", # flake8-no-pep420
   "PIE", # flake8-pie
   "Q", # flake8-quotes
   "RSE", # flake8-raise
@@ -180,9 +178,6 @@ task-tags = ["TODO", "HACK", "FIXME", "XXX"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["typer.Argument"]
-
-[tool.ruff.lint.flake8-type-checking]
-runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.uv]
 package = true
