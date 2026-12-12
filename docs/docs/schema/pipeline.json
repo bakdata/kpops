@@ -4962,6 +4962,34 @@
             "title": "RepoAuthFlags",
             "type": "object"
         },
+        "ResourceClaim": {
+            "description": "Reference to one entry in the resource claims of the pod.",
+            "properties": {
+                "name": {
+                    "description": "Name of one entry in `spec.resourceClaims` of the pod. It makes that resource available inside the container.",
+                    "title": "Name",
+                    "type": "string"
+                },
+                "request": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Name chosen for a request in the referenced claim. If empty, everything from the claim is made available, otherwise only the result of this request.",
+                    "title": "Request"
+                }
+            },
+            "required": [
+                "name"
+            ],
+            "title": "ResourceClaim",
+            "type": "object"
+        },
         "ResourceList": {
             "additionalProperties": {
                 "anyOf": [
@@ -5044,6 +5072,22 @@
         "Resources": {
             "description": "Model representing the resource specifications for a Kubernetes container.",
             "properties": {
+                "claims": {
+                    "anyOf": [
+                        {
+                            "items": {
+                                "$ref": "#/$defs/ResourceClaim"
+                            },
+                            "type": "array"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": [],
+                    "description": "The resource claims of the pod that are used by the container.",
+                    "title": "Claims"
+                },
                 "limits": {
                     "anyOf": [
                         {

@@ -366,12 +366,25 @@ ResourceList = Annotated[
 ]
 
 
-class Resources(DescConfigModel):
+class ResourceClaim(DescConfigModel):
+    """Reference to one entry in the resource claims of the pod.
+
+    :param name: Name of one entry in `spec.resourceClaims` of the pod. It makes that resource available inside the container.
+    :param request: Name chosen for a request in the referenced claim. If empty, everything from the claim is made available, otherwise only the result of this request.
+    """
+
+    name: str
+    request: str | None = None
+
+
+class Resources(SerializeAsOptionalModel, DescConfigModel):
     """Model representing the resource specifications for a Kubernetes container.
 
     :param requests: The minimum resource requirements for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`).
     :param limits: The maximum resource limits for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`).
+    :param claims: The resource claims of the pod that are used by the container.
     """
 
     requests: ResourceList | None = None
     limits: ResourceList | None = None
+    claims: SerializeAsOptional[list[ResourceClaim]] = []

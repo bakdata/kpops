@@ -427,6 +427,33 @@ class TestStreamsBootstrap:
             "limits": {"memory": "2G"}
         }
 
+    def test_resources_claims(self) -> None:
+        resources = Resources.model_validate({"requests": {"cpu": 1}})
+        assert resources.claims == []
+        assert resources.model_dump(by_alias=True, exclude_none=True) == {
+            "requests": {"cpu": 1}
+        }
+
+        values = {
+            "requests": {"cpu": 1},
+            "claims": [{"name": "gpu"}, {"name": "gpu-pair", "request": "first"}],
+        }
+        resources = Resources.model_validate(values)
+        assert resources.model_dump(by_alias=True, exclude_none=True) == values
+
+    @pytest.mark.parametrize(
+        "claims",
+        [
+            pytest.param([{}], id="missing name"),
+            pytest.param([{"request": "first"}], id="request without name"),
+            pytest.param(["gpu"], id="str"),
+            pytest.param({"name": "gpu"}, id="not a list"),
+        ],
+    )
+    def test_resources_claims_invalid(self, claims: Any) -> None:
+        with pytest.raises(ValidationError):
+            Resources.model_validate({"claims": claims})
+
     def test_node_affinity(self) -> None:
         node_affinity = NodeAffinity()
         assert node_affinity.preferred_during_scheduling_ignored_during_execution == []
@@ -581,6 +608,7 @@ class TestStreamsBootstrap:
             "resources": {
                 "requests": {"cpu": 0.5, "memory": "2G"},
                 "limits": {"cpu": "500m", "nvidia.com/gpu": 1},
+                "claims": [{"name": "gpu", "request": "first"}],
             },
             "tolerations": [
                 {"operator": "Exists"},
