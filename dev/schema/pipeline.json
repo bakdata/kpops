@@ -140,7 +140,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "7.7.0",
+                    "default": "3.6.1",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -896,7 +896,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "7.7.0",
+                    "default": "3.6.1",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -4147,7 +4147,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "7.7.0",
+                    "default": "3.6.1",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -4403,6 +4403,7 @@
                     "$ref": "#/$defs/ProducerConfig",
                     "default": {
                         "bootstrapServers": "${config.kafka_brokers}",
+                        "config": null,
                         "labeledOutputTopics": null,
                         "outputTopic": null,
                         "schemaRegistryUrl": null
@@ -4733,6 +4734,20 @@
                     "description": "Brokers",
                     "title": "Bootstrapservers",
                     "type": "string"
+                },
+                "config": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Kafka producer configuration, see https://kafka.apache.org/documentation/#producerconfigs",
+                    "title": "Config"
                 },
                 "schemaRegistryUrl": {
                     "anyOf": [
@@ -5279,7 +5294,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "7.7.0",
+                    "default": "3.6.1",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
