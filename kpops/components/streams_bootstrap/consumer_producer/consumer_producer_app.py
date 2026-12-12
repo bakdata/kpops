@@ -1,5 +1,5 @@
 from functools import cached_property
-from typing import override
+from typing import ClassVar, override
 
 import structlog
 from pydantic import ValidationError
@@ -96,6 +96,8 @@ class ConsumerProducerApp(
     """
 
     values: ConsumerProducerAppValues
+
+    _min_version: ClassVar[tuple[int, int, int]] = (6, 0, 0)
 
     @cached_property
     def _cleaner(self) -> ConsumerProducerAppCleaner:
