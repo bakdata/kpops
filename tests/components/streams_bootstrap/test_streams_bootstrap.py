@@ -242,6 +242,10 @@ class TestStreamsBootstrap:
             pytest.param({"cpu": 1}, None, id="cpu int"),
             pytest.param({"cpu": "1"}, None, id="cpu str without unit"),
             pytest.param({"cpu": "10m"}, None, id="cpu str milli CPU"),
+            pytest.param({"cpu": 0.1}, None, id="cpu float"),
+            pytest.param({"cpu": 0.5}, None, id="cpu float half"),
+            pytest.param({"cpu": "0.5"}, None, id="cpu str decimal"),
+            pytest.param({"cpu": "1.5"}, None, id="cpu str decimal above 1"),
             pytest.param(
                 {"cpu": "100foo"},
                 ValidationError,
@@ -252,6 +256,28 @@ class TestStreamsBootstrap:
                 {"cpu": -1},
                 ValidationError,
                 id="cpu int disallow negative",
+            ),
+            pytest.param({"cpu": 0.0}, ValidationError, id="cpu float disallow 0"),
+            pytest.param(
+                {"cpu": -0.5},
+                ValidationError,
+                id="cpu float disallow negative",
+            ),
+            pytest.param({"cpu": "0"}, ValidationError, id="cpu str disallow 0"),
+            pytest.param(
+                {"cpu": "0.0"},
+                ValidationError,
+                id="cpu str disallow decimal 0",
+            ),
+            pytest.param(
+                {"cpu": "-0.5"},
+                ValidationError,
+                id="cpu str disallow negative",
+            ),
+            pytest.param(
+                {"cpu": "0.5m"},
+                ValidationError,
+                id="cpu str disallow decimal milli CPU",
             ),
             pytest.param({"memory": 1}, None, id="memory int"),
             pytest.param({"memory": "1"}, None, id="memory str without unit"),
@@ -329,6 +355,14 @@ class TestStreamsBootstrap:
 
         with context:
             assert ResourceDefinition.model_validate(input)
+
+    @pytest.mark.parametrize("cpu", [1, 0.1, 0.5, "0.5", "1", "500m"])
+    def test_resource_definition_dumps_cpu_as_written(self, cpu: float | str) -> None:
+        dumped = ResourceDefinition.model_validate({"cpu": cpu}).model_dump(
+            by_alias=True, exclude_none=True
+        )
+        assert dumped == {"cpu": cpu}
+        assert type(dumped["cpu"]) is type(cpu)
 
     def test_node_affinity(self) -> None:
         node_affinity = NodeAffinity()

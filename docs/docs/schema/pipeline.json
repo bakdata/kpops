@@ -4968,7 +4968,7 @@
                 "cpu": {
                     "anyOf": [
                         {
-                            "pattern": "^\\d+m$",
+                            "pattern": "^(\\d+m|\\d*[1-9]\\d*(\\.\\d+)?|\\d+\\.\\d*[1-9]\\d*)$",
                             "type": "string"
                         },
                         {
@@ -4976,11 +4976,15 @@
                             "type": "integer"
                         },
                         {
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                        },
+                        {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "The amount of CPU for this container, expressed in milli CPUs (e.g., '300m').",
+                    "description": "The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').",
                     "title": "Cpu"
                 },
                 "ephemeral-storage": {

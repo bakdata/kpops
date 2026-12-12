@@ -283,7 +283,13 @@ class Toleration(DescConfigModel, CamelCaseConfigModel):
     toleration_seconds: int | None = None
 
 
-CPUStr = Annotated[str, pydantic.StringConstraints(pattern=r"^\d+m$")]
+CPUStr = Annotated[
+    # Matches milli CPUs or a positive decimal number: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-cpu
+    str,
+    pydantic.StringConstraints(
+        pattern=r"^(\d+m|\d*[1-9]\d*(\.\d+)?|\d+\.\d*[1-9]\d*)$"
+    ),
+]
 MemoryStr = Annotated[
     # Matches plain number string or number with valid suffixes: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-memory
     str,
@@ -294,12 +300,12 @@ MemoryStr = Annotated[
 class ResourceDefinition(DescConfigModel):
     """Model representing the `limits` or `requests` section of Kubernetes resource specifications.
 
-    :param cpu: The amount of CPU for this container, expressed in milli CPUs (e.g., '300m').
+    :param cpu: The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').
     :param memory: The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').
     :param ephemeral_storage: The amounf of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').
     """
 
-    cpu: CPUStr | pydantic.PositiveInt | None = None
+    cpu: CPUStr | pydantic.PositiveInt | pydantic.PositiveFloat | None = None
     memory: MemoryStr | pydantic.PositiveInt | None = None
     ephemeral_storage: MemoryStr | pydantic.PositiveInt | None = Field(
         default=None,
