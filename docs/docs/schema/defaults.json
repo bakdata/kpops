@@ -4818,6 +4818,7 @@
                     "$ref": "#/$defs/ProducerConfig",
                     "default": {
                         "bootstrapServers": "${config.kafka_brokers}",
+                        "config": null,
                         "labeledOutputTopics": null,
                         "outputTopic": null,
                         "schemaRegistryUrl": null
@@ -5148,6 +5149,20 @@
                     "description": "Brokers",
                     "title": "Bootstrapservers",
                     "type": "string"
+                },
+                "config": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Kafka producer configuration, see https://kafka.apache.org/documentation/#producerconfigs",
+                    "title": "Config"
                 },
                 "schemaRegistryUrl": {
                     "anyOf": [

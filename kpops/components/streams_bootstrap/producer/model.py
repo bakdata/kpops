@@ -1,4 +1,4 @@
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from croniter import croniter
 from pydantic import ConfigDict, field_validator
@@ -8,10 +8,16 @@ from kpops.components.streams_bootstrap.model import (
     StreamsBootstrapValues,
 )
 from kpops.core.exception import ValidationError
+from kpops.utils.pydantic import SerializeAsOptional
 
 
 class ProducerConfig(KafkaConfig):
-    """producer-app kafka section."""
+    """producer-app kafka section.
+
+    :param config: Kafka producer configuration, see https://kafka.apache.org/documentation/#producerconfigs, defaults to {}
+    """
+
+    config: SerializeAsOptional[dict[str, Any]] = {}
 
 
 class ProducerAppValues(StreamsBootstrapValues[ProducerConfig]):

@@ -22,6 +22,7 @@ from kpops.components.common.kubernetes_model import (
 from kpops.components.streams_bootstrap.base import StreamsBootstrap
 from kpops.components.streams_bootstrap.consumer.model import ConsumerAppValues
 from kpops.components.streams_bootstrap.model import PortConfig, StreamsBootstrapValues
+from kpops.components.streams_bootstrap.producer.model import ProducerAppValues
 from kpops.components.streams_bootstrap.streams.model import StreamsAppValues
 
 
@@ -423,6 +424,18 @@ class TestStreamsBootstrap:
             model.model_dump(by_alias=True, exclude_none=True, exclude_defaults=True)
             == values
         )
+
+    def test_producer_kafka_config(self) -> None:
+        values = {
+            "image": "app",
+            "kafka": {
+                "bootstrapServers": "localhost:9092",
+                "config": {"max.request.size": "1000000"},
+            },
+        }
+        model = ProducerAppValues.model_validate(values)
+        assert model.kafka.model_extra == {}
+        assert model.model_dump(by_alias=True, exclude_none=True) == values
 
     def test_ports_reject_schema(self) -> None:
         with pytest.raises(
