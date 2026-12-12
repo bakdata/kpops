@@ -5377,8 +5377,26 @@
             "title": "RepoAuthFlags",
             "type": "object"
         },
-        "ResourceDefinition": {
-            "description": "Model representing the `limits` or `requests` section of Kubernetes resource specifications.",
+        "ResourceList": {
+            "additionalProperties": {
+                "anyOf": [
+                    {
+                        "pattern": "^(\\d+(\\.\\d*)?|\\.\\d+)([numkMGTPE]|[KMGTPE]i|[eE][+-]?\\d+)?$",
+                        "type": "string"
+                    },
+                    {
+                        "exclusiveMinimum": 0,
+                        "type": "integer"
+                    },
+                    {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                    },
+                    {
+                        "type": "null"
+                    }
+                ]
+            },
             "properties": {
                 "cpu": {
                     "anyOf": [
@@ -5398,7 +5416,6 @@
                             "type": "null"
                         }
                     ],
-                    "default": null,
                     "description": "The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').",
                     "title": "Cpu"
                 },
@@ -5416,8 +5433,7 @@
                             "type": "null"
                         }
                     ],
-                    "default": null,
-                    "description": "The amounf of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
+                    "description": "The amount of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
                     "title": "Ephemeral-Storage"
                 },
                 "memory": {
@@ -5434,12 +5450,10 @@
                             "type": "null"
                         }
                     ],
-                    "default": null,
                     "description": "The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
                     "title": "Memory"
                 }
             },
-            "title": "ResourceDefinition",
             "type": "object"
         },
         "Resources": {
@@ -5448,26 +5462,26 @@
                 "limits": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/ResourceDefinition"
+                            "$ref": "#/$defs/ResourceList"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "The maximum resource limits for the container."
+                    "description": "The maximum resource limits for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`)."
                 },
                 "requests": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/ResourceDefinition"
+                            "$ref": "#/$defs/ResourceList"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "The minimum resource requirements for the container."
+                    "description": "The minimum resource requirements for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`)."
                 }
             },
             "title": "Resources",

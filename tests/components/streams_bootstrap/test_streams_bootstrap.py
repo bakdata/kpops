@@ -3,7 +3,7 @@ import re
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 from pytest_mock import MockerFixture
 
 from kpops.component_handlers.helm.model import (
@@ -17,7 +17,8 @@ from kpops.components.common.kubernetes_model import (
     NodeAffinity,
     NodeSelectorTerm,
     PreferredSchedulingTerm,
-    ResourceDefinition,
+    ResourceList,
+    Resources,
 )
 from kpops.components.streams_bootstrap.base import StreamsBootstrap
 from kpops.components.streams_bootstrap.consumer.model import ConsumerAppValues
@@ -341,9 +342,51 @@ class TestStreamsBootstrap:
                 ValidationError,
                 id="ephemeral-storage int disallow negative",
             ),
+            pytest.param({"nvidia.com/gpu": 1}, None, id="other int"),
+            pytest.param({"nvidia.com/gpu": 0.5}, None, id="other float"),
+            pytest.param({"nvidia.com/gpu": "1"}, None, id="other str without unit"),
+            pytest.param({"hugepages-2Mi": "100Mi"}, None, id="other str mebibyte"),
+            pytest.param({"example.com/foo": "500m"}, None, id="other str milli"),
+            pytest.param({"example.com/foo": "1.5"}, None, id="other str decimal"),
+            pytest.param({"example.com/foo": "1e3"}, None, id="other str exponent"),
+            pytest.param(
+                {"nvidia.com/gpu": 0},
+                ValidationError,
+                id="other int disallow 0",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": -1},
+                ValidationError,
+                id="other int disallow negative",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": -0.5},
+                ValidationError,
+                id="other float disallow negative",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": "-1"},
+                ValidationError,
+                id="other str disallow negative",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": "one"},
+                ValidationError,
+                id="other str disallow regex mismatch",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": {"count": 1}},
+                ValidationError,
+                id="other disallow mapping",
+            ),
+            pytest.param(
+                {"memory": "100m", "nvidia.com/gpu": 1},
+                ValidationError,
+                id="memory str disallow milli next to other",
+            ),
         ],
     )
-    def test_resource_definition(
+    def test_resource_list(
         self,
         input: dict[str, Any],
         expectation: type[Exception] | None,
@@ -354,15 +397,34 @@ class TestStreamsBootstrap:
             context = pytest.raises(expectation)
 
         with context:
-            assert ResourceDefinition.model_validate(input)
+            assert TypeAdapter(ResourceList).validate_python(input) == input
 
     @pytest.mark.parametrize("cpu", [1, 0.1, 0.5, "0.5", "1", "500m"])
-    def test_resource_definition_dumps_cpu_as_written(self, cpu: float | str) -> None:
-        dumped = ResourceDefinition.model_validate({"cpu": cpu}).model_dump(
-            by_alias=True, exclude_none=True
+    def test_resource_list_dumps_cpu_as_written(self, cpu: float | str) -> None:
+        resources = Resources.model_validate({"requests": {"cpu": cpu}})
+        assert resources.requests
+        assert type(resources.requests["cpu"]) is type(cpu)
+        dumped = resources.model_dump(by_alias=True, exclude_none=True)
+        assert dumped == {"requests": {"cpu": cpu}}
+        assert type(dumped["requests"]["cpu"]) is type(cpu)
+
+    def test_resources_keep_other_resource_names(self) -> None:
+        values = {
+            "requests": {"cpu": 1, "memory": "2G", "nvidia.com/gpu": 1},
+            "limits": {"ephemeral-storage": "1Gi", "hugepages-2Mi": "100Mi"},
+        }
+        resources = Resources.model_validate(values)
+        assert resources.requests == values["requests"]
+        assert resources.limits == values["limits"]
+        assert resources.model_dump(by_alias=True, exclude_none=True) == values
+
+    def test_resources_omit_null_quantities(self) -> None:
+        resources = Resources.model_validate(
+            {"limits": {"cpu": None, "memory": "2G", "nvidia.com/gpu": None}}
         )
-        assert dumped == {"cpu": cpu}
-        assert type(dumped["cpu"]) is type(cpu)
+        assert resources.model_dump(by_alias=True, exclude_none=True) == {
+            "limits": {"memory": "2G"}
+        }
 
     def test_node_affinity(self) -> None:
         node_affinity = NodeAffinity()
@@ -426,6 +488,13 @@ class TestStreamsBootstrap:
             "envValueFrom": {"NODE": {"fieldRef": {"fieldPath": "spec.nodeName"}}},
             "serviceAccountName": "sa",
             "priorityClassName": "high",
+            "resources": {
+                "requests": {"cpu": 0.5, "memory": "2G"},
+                "limits": {"cpu": "500m", "nvidia.com/gpu": 1},
+            },
+            "prometheus": {
+                "jmx": {"resources": {"requests": {"cpu": "100m", "memory": 104857600}}}
+            },
             "terminationGracePeriodSeconds": 60,
             "restartPolicy": "Never",
             "backoffLimit": 3,

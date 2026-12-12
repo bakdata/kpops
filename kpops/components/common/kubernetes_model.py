@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import enum
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Any
 
 import pydantic
-from pydantic import Field, model_validator
+from pydantic import Field, GetCoreSchemaHandler, model_validator
+from pydantic_core import core_schema
 
 from kpops.utils.pydantic import (
     CamelCaseConfigModel,
@@ -295,30 +296,68 @@ MemoryStr = Annotated[
     str,
     pydantic.StringConstraints(pattern=r"^\d+(\.\d+)?([EPTGMk]|Ei|Pi|Ti|Gi|Mi|Ki)?$"),
 ]
+QuantityStr = Annotated[
+    # Matches the Kubernetes quantity format without a sign: https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/quantity/
+    str,
+    pydantic.StringConstraints(
+        pattern=r"^(\d+(\.\d*)?|\.\d+)([numkMGTPE]|[KMGTPE]i|[eE][+-]?\d+)?$"
+    ),
+]
+
+CPU = CPUStr | pydantic.PositiveInt | pydantic.PositiveFloat
+Memory = MemoryStr | pydantic.PositiveInt
+Quantity = QuantityStr | pydantic.PositiveInt | pydantic.PositiveFloat
 
 
-class ResourceDefinition(DescConfigModel):
-    """Model representing the `limits` or `requests` section of Kubernetes resource specifications.
+class ResourceListSchema:
+    def __get_pydantic_core_schema__(
+        self,
+        source: type[Any],
+        handler: GetCoreSchemaHandler,
+    ) -> core_schema.CoreSchema:
+        def field(annotation: Any, description: str) -> core_schema.TypedDictField:
+            return core_schema.typed_dict_field(
+                handler.generate_schema(
+                    Annotated[annotation | None, Field(description=description)]
+                ),
+                required=False,
+            )
 
-    :param cpu: The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').
-    :param memory: The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').
-    :param ephemeral_storage: The amounf of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').
-    """
+        return core_schema.typed_dict_schema(
+            {
+                "cpu": field(
+                    CPU,
+                    "The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').",
+                ),
+                "memory": field(
+                    Memory,
+                    "The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
+                ),
+                "ephemeral-storage": field(
+                    Memory,
+                    "The amount of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
+                ),
+            },
+            ref="ResourceList",
+            extra_behavior="allow",
+            extras_schema=handler.generate_schema(Quantity | None),
+        )
 
-    cpu: CPUStr | pydantic.PositiveInt | pydantic.PositiveFloat | None = None
-    memory: MemoryStr | pydantic.PositiveInt | None = None
-    ephemeral_storage: MemoryStr | pydantic.PositiveInt | None = Field(
-        default=None,
-        alias="ephemeral-storage",
-    )
+
+ResourceList = Annotated[
+    dict[str, str | int | float | None],
+    ResourceListSchema(),
+    "Map of resource name to quantity",
+    "`cpu`, `memory` and `ephemeral-storage` have stricter rules than other resource names",
+]
 
 
 class Resources(DescConfigModel):
     """Model representing the resource specifications for a Kubernetes container.
 
-    :param requests: The minimum resource requirements for the container.
-    :param limits: The maximum resource limits for the container.
+    :param requests: The minimum resource requirements for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`).
+    :param limits: The maximum resource limits for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`).
     """
 
-    requests: ResourceDefinition | None = None
-    limits: ResourceDefinition | None = None
+    requests: ResourceList | None = None
+    limits: ResourceList | None = None
