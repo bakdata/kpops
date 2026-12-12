@@ -19,6 +19,7 @@ from kpops.components.common.kubernetes_model import (
     PreferredSchedulingTerm,
     ResourceList,
     Resources,
+    Toleration,
 )
 from kpops.components.streams_bootstrap.base import StreamsBootstrap
 from kpops.components.streams_bootstrap.consumer.model import ConsumerAppValues
@@ -447,6 +448,95 @@ class TestStreamsBootstrap:
             ],
         }
 
+    @pytest.mark.parametrize(
+        "input",
+        [
+            pytest.param({"operator": "Exists"}, id="match all taints"),
+            pytest.param(
+                {"operator": "Exists", "effect": "NoSchedule"},
+                id="match all keys with effect",
+            ),
+            pytest.param({"key": "gpu", "operator": "Exists"}, id="without effect"),
+            pytest.param({"key": "gpu", "value": "true"}, id="without operator"),
+            pytest.param({"key": "gpu"}, id="key only"),
+            pytest.param(
+                {
+                    "key": "gpu",
+                    "operator": "Equal",
+                    "value": "true",
+                    "effect": "NoSchedule",
+                },
+                id="all match fields",
+            ),
+            pytest.param(
+                {
+                    "key": "node.kubernetes.io/unreachable",
+                    "operator": "Exists",
+                    "effect": "NoExecute",
+                    "tolerationSeconds": 300,
+                },
+                id="toleration seconds with NoExecute",
+            ),
+        ],
+    )
+    def test_toleration(self, input: dict[str, Any]) -> None:
+        toleration = Toleration.model_validate(input)
+        assert toleration.model_dump(by_alias=True, exclude_none=True) == input
+
+    @pytest.mark.parametrize(
+        ("input", "message"),
+        [
+            pytest.param(
+                {},
+                "If the key is empty, the operator must be Exists.",
+                id="empty",
+            ),
+            pytest.param(
+                {"operator": "Equal", "value": "true"},
+                "If the key is empty, the operator must be Exists.",
+                id="Equal without key",
+            ),
+            pytest.param(
+                {"key": "", "effect": "NoSchedule"},
+                "If the key is empty, the operator must be Exists.",
+                id="empty key without operator",
+            ),
+            pytest.param(
+                {"key": "gpu", "operator": "Exists", "value": "true"},
+                "If the operator is Exists, the value must be empty.",
+                id="Exists with value",
+            ),
+            pytest.param(
+                {"key": "gpu", "operator": "Exists", "tolerationSeconds": 300},
+                "If tolerationSeconds is set, the effect must be NoExecute.",
+                id="toleration seconds without effect",
+            ),
+            pytest.param(
+                {
+                    "key": "gpu",
+                    "operator": "Exists",
+                    "effect": "NoSchedule",
+                    "tolerationSeconds": 300,
+                },
+                "If tolerationSeconds is set, the effect must be NoExecute.",
+                id="toleration seconds with NoSchedule",
+            ),
+            pytest.param(
+                {"key": "gpu", "operator": "In"},
+                "Input should be 'Exists' or 'Equal'",
+                id="unknown operator",
+            ),
+            pytest.param(
+                {"key": "gpu", "effect": "Evict"},
+                "Input should be 'NoExecute', 'NoSchedule' or 'PreferNoSchedule'",
+                id="unknown effect",
+            ),
+        ],
+    )
+    def test_toleration_invalid(self, input: dict[str, Any], message: str) -> None:
+        with pytest.raises(ValidationError, match=re.escape(message)):
+            Toleration.model_validate(input)
+
     def test_secret_files_refs(self) -> None:
         model = StreamsBootstrap.model_validate(
             {
@@ -492,6 +582,10 @@ class TestStreamsBootstrap:
                 "requests": {"cpu": 0.5, "memory": "2G"},
                 "limits": {"cpu": "500m", "nvidia.com/gpu": 1},
             },
+            "tolerations": [
+                {"operator": "Exists"},
+                {"key": "gpu", "operator": "Equal", "value": "true"},
+            ],
             "prometheus": {
                 "jmx": {"resources": {"requests": {"cpu": "100m", "memory": 104857600}}}
             },

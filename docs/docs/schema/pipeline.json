@@ -6249,17 +6249,41 @@
             "description": "Represents the different Kubernetes tolerations.\nhttps://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
             "properties": {
                 "effect": {
-                    "$ref": "#/$defs/Effects",
-                    "description": "The effect to tolerate."
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Effects"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The effect to tolerate. Empty means match all taint effects."
                 },
                 "key": {
-                    "description": "The key that the toleration applies to.",
-                    "title": "Key",
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists.",
+                    "title": "Key"
                 },
                 "operator": {
-                    "$ref": "#/$defs/Operation",
-                    "description": "The operator ('Exists' or 'Equal')."
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Operation"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The operator ('Exists' or 'Equal'). Defaults to Equal."
                 },
                 "tolerationSeconds": {
                     "anyOf": [
@@ -6271,7 +6295,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "The duration for which the toleration is valid.",
+                    "description": "The duration for which the toleration is valid. Only allowed if the effect is NoExecute.",
                     "title": "Tolerationseconds"
                 },
                 "value": {
@@ -6284,15 +6308,10 @@
                         }
                     ],
                     "default": null,
-                    "description": "The value to match for the key.",
+                    "description": "The value to match for the key. If the operator is Exists, the value must be empty.",
                     "title": "Value"
                 }
             },
-            "required": [
-                "key",
-                "operator",
-                "effect"
-            ],
             "title": "Toleration",
             "type": "object"
         },

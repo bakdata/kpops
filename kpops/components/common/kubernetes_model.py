@@ -266,22 +266,36 @@ class Toleration(DescConfigModel, CamelCaseConfigModel):
 
     https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/
 
-    :param key: The key that the toleration applies to.
-    :param operator: The operator ('Exists' or 'Equal').
-    :param value: The value to match for the key.
-    :param effect: The effect to tolerate.
-    :param toleration_seconds: The duration for which the toleration is valid.
+    :param key: The key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists.
+    :param operator: The operator ('Exists' or 'Equal'). Defaults to Equal.
+    :param value: The value to match for the key. If the operator is Exists, the value must be empty.
+    :param effect: The effect to tolerate. Empty means match all taint effects.
+    :param toleration_seconds: The duration for which the toleration is valid. Only allowed if the effect is NoExecute.
     """
 
-    key: str
+    key: str | None = None
 
-    operator: Operation
+    operator: Operation | None = None
 
-    effect: Effects
+    effect: Effects | None = None
 
     value: str | None = None
 
     toleration_seconds: int | None = None
+
+    @model_validator(mode="after")
+    def validate_combination(self) -> Self:
+        if not self.key:
+            assert self.operator == Operation.EXISTS, (
+                "If the key is empty, the operator must be Exists."
+            )
+        if self.operator == Operation.EXISTS:
+            assert not self.value, "If the operator is Exists, the value must be empty."
+        if self.toleration_seconds is not None:
+            assert self.effect == Effects.NO_EXECUTE, (
+                "If tolerationSeconds is set, the effect must be NoExecute."
+            )
+        return self
 
 
 CPUStr = Annotated[
