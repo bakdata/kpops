@@ -35,6 +35,7 @@ dependencies = [
   "rustworkx>=0.18.0",
   "structlog>=26.1.0",
   "typer>=0.27.2",
+  "typing-extensions>=4.13.0",
 ]
 
 [project.scripts]

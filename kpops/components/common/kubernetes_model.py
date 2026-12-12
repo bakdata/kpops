@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import enum
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated
 
 import pydantic
-from pydantic import Field, GetCoreSchemaHandler, model_validator
-from pydantic_core import core_schema
+from pydantic import Field, model_validator
+from typing_extensions import TypedDict
 
 from kpops.utils.pydantic import (
     CamelCaseConfigModel,
@@ -323,47 +323,31 @@ Memory = MemoryStr | pydantic.PositiveInt
 Quantity = QuantityStr | pydantic.PositiveInt | pydantic.PositiveFloat
 
 
-class ResourceListSchema:
-    def __get_pydantic_core_schema__(
-        self,
-        source: type[Any],
-        handler: GetCoreSchemaHandler,
-    ) -> core_schema.CoreSchema:
-        def field(annotation: Any, description: str) -> core_schema.TypedDictField:
-            return core_schema.typed_dict_field(
-                handler.generate_schema(
-                    Annotated[annotation | None, Field(description=description)]
-                ),
-                required=False,
-            )
-
-        return core_schema.typed_dict_schema(
-            {
-                "cpu": field(
-                    CPU,
-                    "The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').",
-                ),
-                "memory": field(
-                    Memory,
-                    "The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
-                ),
-                "ephemeral-storage": field(
-                    Memory,
-                    "The amount of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
-                ),
-            },
-            ref="ResourceList",
-            extra_behavior="allow",
-            extras_schema=handler.generate_schema(Quantity | None),
-        )
-
-
-ResourceList = Annotated[
-    dict[str, str | int | float | None],
-    ResourceListSchema(),
-    "Map of resource name to quantity",
-    "`cpu`, `memory` and `ephemeral-storage` have stricter rules than other resource names",
-]
+ResourceList = TypedDict(
+    "ResourceList",
+    {
+        "cpu": Annotated[
+            CPU | None,
+            Field(
+                description="The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m')."
+            ),
+        ],
+        "memory": Annotated[
+            Memory | None,
+            Field(
+                description="The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G')."
+            ),
+        ],
+        "ephemeral-storage": Annotated[
+            Memory | None,
+            Field(
+                description="The amount of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G')."
+            ),
+        ],
+    },
+    total=False,
+    extra_items=Quantity | None,
+)
 
 
 class ResourceClaim(DescConfigModel):

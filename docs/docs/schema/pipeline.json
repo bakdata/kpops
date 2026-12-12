@@ -5067,6 +5067,7 @@
                     "title": "Memory"
                 }
             },
+            "title": "ResourceList",
             "type": "object"
         },
         "Resources": {
