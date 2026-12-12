@@ -267,6 +267,36 @@ The streams-bootstrap charts read the protocol of a port from `protocol` and ign
 +         protocol: UDP
 ```
 
+## Resource requests and limits accept any resource name
+
+`requests` and `limits` are now a map from resource name to quantity. Previously, KPOps silently dropped every name except `cpu`, `memory` and `ephemeral-storage`, so the resource never reached the Helm chart. These three names keep their validation. Other names take a positive number or a Kubernetes quantity string.
+
+#### pipeline.yaml
+
+```yaml
+- type: streams-app
+  name: app
+  values:
+    resources:
+      limits:
+        cpu: 0.5
+        memory: 2G
+        nvidia.com/gpu: 1
+```
+
+Check your `resources` for names that KPOps dropped before, as they are now deployed.
+
+## Default streams-bootstrap chart version is 7.7.0
+
+Components without `version` now use chart 7.7.0. Consumer apps need 6.0.0 or newer, because older chart versions don't contain them. Set the version explicitly to keep an older chart.
+
+#### defaults.yaml
+
+```diff
+  streams-bootstrap:
++   version: 3.6.1
+```
+
 ## Custom components (Python API)
 
 - Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.
@@ -277,6 +307,20 @@ The streams-bootstrap charts read the protocol of a port from `protocol` and ign
 ```
 
 - `PortConfig.schema_` has been renamed to `protocol`.
+- `ResourceDefinition` has been replaced by `ResourceList`, a `dict` from resource name to quantity. `Resources.requests` and `Resources.limits` are no longer models.
+
+```diff
+- cpu = app.values.resources.requests.cpu
+- storage = app.values.resources.requests.ephemeral_storage
++ cpu = app.values.resources.requests.get("cpu")
++ storage = app.values.resources.requests.get("ephemeral-storage")
+```
+
+```diff
+- Resources(requests=ResourceDefinition(cpu="500m", memory="2G"))
++ Resources(requests={"cpu": "500m", "memory": "2G"})
+```
+
 - The Helm deploy options moved from the KPOps config to `component.helm_config`. The other Helm options are in `get_config().helm`.
 - `HelmApp.timeout` has been removed.
 - `HelmFlags` has been replaced by one flags class per Helm command. Flags that all commands use are in `HelmChartFlags`.

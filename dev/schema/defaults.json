@@ -140,7 +140,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "3.6.1",
+                    "default": "7.7.0",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -896,7 +896,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "3.6.1",
+                    "default": "7.7.0",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -4562,7 +4562,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "3.6.1",
+                    "default": "7.7.0",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -5377,13 +5377,59 @@
             "title": "RepoAuthFlags",
             "type": "object"
         },
-        "ResourceDefinition": {
-            "description": "Model representing the `limits` or `requests` section of Kubernetes resource specifications.",
+        "ResourceClaim": {
+            "description": "Reference to one entry in the resource claims of the pod.",
+            "properties": {
+                "name": {
+                    "description": "Name of one entry in `spec.resourceClaims` of the pod. It makes that resource available inside the container.",
+                    "title": "Name",
+                    "type": "string"
+                },
+                "request": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Name chosen for a request in the referenced claim. If empty, everything from the claim is made available, otherwise only the result of this request.",
+                    "title": "Request"
+                }
+            },
+            "required": [
+                "name"
+            ],
+            "title": "ResourceClaim",
+            "type": "object"
+        },
+        "ResourceList": {
+            "additionalProperties": {
+                "anyOf": [
+                    {
+                        "pattern": "^(\\d+(\\.\\d*)?|\\.\\d+)([numkMGTPE]|[KMGTPE]i|[eE][+-]?\\d+)?$",
+                        "type": "string"
+                    },
+                    {
+                        "exclusiveMinimum": 0,
+                        "type": "integer"
+                    },
+                    {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                    },
+                    {
+                        "type": "null"
+                    }
+                ]
+            },
             "properties": {
                 "cpu": {
                     "anyOf": [
                         {
-                            "pattern": "^\\d+m$",
+                            "pattern": "^(\\d+m|\\d*[1-9]\\d*(\\.\\d+)?|\\d+\\.\\d*[1-9]\\d*)$",
                             "type": "string"
                         },
                         {
@@ -5391,11 +5437,14 @@
                             "type": "integer"
                         },
                         {
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                        },
+                        {
                             "type": "null"
                         }
                     ],
-                    "default": null,
-                    "description": "The amount of CPU for this container, expressed in milli CPUs (e.g., '300m').",
+                    "description": "The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').",
                     "title": "Cpu"
                 },
                 "ephemeral-storage": {
@@ -5412,8 +5461,7 @@
                             "type": "null"
                         }
                     ],
-                    "default": null,
-                    "description": "The amounf of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
+                    "description": "The amount of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
                     "title": "Ephemeral-Storage"
                 },
                 "memory": {
@@ -5430,40 +5478,55 @@
                             "type": "null"
                         }
                     ],
-                    "default": null,
                     "description": "The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
                     "title": "Memory"
                 }
             },
-            "title": "ResourceDefinition",
+            "title": "ResourceList",
             "type": "object"
         },
         "Resources": {
             "description": "Model representing the resource specifications for a Kubernetes container.",
             "properties": {
+                "claims": {
+                    "anyOf": [
+                        {
+                            "items": {
+                                "$ref": "#/$defs/ResourceClaim"
+                            },
+                            "type": "array"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": [],
+                    "description": "The resource claims of the pod that are used by the container.",
+                    "title": "Claims"
+                },
                 "limits": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/ResourceDefinition"
+                            "$ref": "#/$defs/ResourceList"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "The maximum resource limits for the container."
+                    "description": "The maximum resource limits for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`)."
                 },
                 "requests": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/ResourceDefinition"
+                            "$ref": "#/$defs/ResourceList"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "The minimum resource requirements for the container."
+                    "description": "The minimum resource requirements for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`)."
                 }
             },
             "title": "Resources",
@@ -5709,7 +5772,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "3.6.1",
+                    "default": "7.7.0",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -6594,7 +6657,7 @@
                     "description": "streams-bootstrap Helm values"
                 },
                 "version": {
-                    "default": "3.6.1",
+                    "default": "7.7.0",
                     "description": "Helm chart version",
                     "title": "Version",
                     "type": "string"
@@ -7210,17 +7273,41 @@
             "description": "Represents the different Kubernetes tolerations.\nhttps://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
             "properties": {
                 "effect": {
-                    "$ref": "#/$defs/Effects",
-                    "description": "The effect to tolerate."
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Effects"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The effect to tolerate. Empty means match all taint effects."
                 },
                 "key": {
-                    "description": "The key that the toleration applies to.",
-                    "title": "Key",
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists.",
+                    "title": "Key"
                 },
                 "operator": {
-                    "$ref": "#/$defs/Operation",
-                    "description": "The operator ('Exists' or 'Equal')."
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Operation"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The operator ('Exists' or 'Equal'). Defaults to Equal."
                 },
                 "tolerationSeconds": {
                     "anyOf": [
@@ -7232,7 +7319,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "The duration for which the toleration is valid.",
+                    "description": "The duration for which the toleration is valid. Only allowed if the effect is NoExecute.",
                     "title": "Tolerationseconds"
                 },
                 "value": {
@@ -7245,15 +7332,10 @@
                         }
                     ],
                     "default": null,
-                    "description": "The value to match for the key.",
+                    "description": "The value to match for the key. If the operator is Exists, the value must be empty.",
                     "title": "Value"
                 }
             },
-            "required": [
-                "key",
-                "operator",
-                "effect"
-            ],
             "title": "Toleration",
             "type": "object"
         },

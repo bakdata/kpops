@@ -2235,6 +2235,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#resource-requests-and-limits-accept-any-resource-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resource requests and limits accept any resource name
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Resource requests and limits accept any resource name">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pipelineyaml_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        pipeline.yaml
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#default-streams-bootstrap-chart-version-is-770" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Default streams-bootstrap chart version is 7.7.0
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Default streams-bootstrap chart version is 7.7.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#defaultsyaml_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        defaults.yaml
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#custom-components-python-api" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3003,6 +3059,62 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#resource-requests-and-limits-accept-any-resource-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resource requests and limits accept any resource name
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Resource requests and limits accept any resource name">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pipelineyaml_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        pipeline.yaml
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#default-streams-bootstrap-chart-version-is-770" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Default streams-bootstrap chart version is 7.7.0
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Default streams-bootstrap chart version is 7.7.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#defaultsyaml_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        defaults.yaml
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#custom-components-python-api" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3369,65 +3481,107 @@
 </span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7"></a><span class="gd">-         schema: UDP</span>
 </span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8"></a><span class="gi">+         protocol: UDP</span>
 </span></code></pre></div></td></tr></table></div>
+<h2 id="resource-requests-and-limits-accept-any-resource-name">Resource requests and limits accept any resource name<a class="headerlink" href="#resource-requests-and-limits-accept-any-resource-name" title="Permanent link">&para;</a></h2>
+<p><code>requests</code> and <code>limits</code> are now a map from resource name to quantity. Previously, KPOps silently dropped every name except <code>cpu</code>, <code>memory</code> and <code>ephemeral-storage</code>, so the resource never reached the Helm chart. These three names keep their validation. Other names take a positive number or a Kubernetes quantity string.</p>
+<h4 id="pipelineyaml_8">pipeline.yaml<a class="headerlink" href="#pipelineyaml_8" title="Permanent link">&para;</a></h4>
+<div class="language-yaml highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-17-1">1</a></span>
+<span class="normal"><a href="#__codelineno-17-2">2</a></span>
+<span class="normal"><a href="#__codelineno-17-3">3</a></span>
+<span class="normal"><a href="#__codelineno-17-4">4</a></span>
+<span class="normal"><a href="#__codelineno-17-5">5</a></span>
+<span class="normal"><a href="#__codelineno-17-6">6</a></span>
+<span class="normal"><a href="#__codelineno-17-7">7</a></span>
+<span class="normal"><a href="#__codelineno-17-8">8</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">streams-app</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3"></a><span class="w">  </span><span class="nt">values</span><span class="p">:</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4"></a><span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5"></a><span class="w">      </span><span class="nt">limits</span><span class="p">:</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2G</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8"></a><span class="w">        </span><span class="nt">nvidia.com/gpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</span></code></pre></div></td></tr></table></div>
+<p>Check your <code>resources</code> for names that KPOps dropped before, as they are now deployed.</p>
+<h2 id="default-streams-bootstrap-chart-version-is-770">Default streams-bootstrap chart version is 7.7.0<a class="headerlink" href="#default-streams-bootstrap-chart-version-is-770" title="Permanent link">&para;</a></h2>
+<p>Components without <code>version</code> now use chart 7.7.0. Consumer apps need 6.0.0 or newer, because older chart versions don't contain them. Set the version explicitly to keep an older chart.</p>
+<h4 id="defaultsyaml_2">defaults.yaml<a class="headerlink" href="#defaultsyaml_2" title="Permanent link">&para;</a></h4>
+<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-18-1">1</a></span>
+<span class="normal"><a href="#__codelineno-18-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1"></a><span class="w"> </span> streams-bootstrap:
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2"></a><span class="gi">+   version: 3.6.1</span>
+</span></code></pre></div></td></tr></table></div>
 <h2 id="custom-components-python-api">Custom components (Python API)<a class="headerlink" href="#custom-components-python-api" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Components no longer accept attributes that are not fields. In tests, patch methods on the class instead of the instance.</li>
 </ul>
-<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-17-1">1</a></span>
-<span class="normal"><a href="#__codelineno-17-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1"></a><span class="gd">- component.destroy = mocker.AsyncMock()</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2"></a><span class="gi">+ mocker.patch.object(type(component), "destroy")</span>
+<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-19-1">1</a></span>
+<span class="normal"><a href="#__codelineno-19-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1"></a><span class="gd">- component.destroy = mocker.AsyncMock()</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2"></a><span class="gi">+ mocker.patch.object(type(component), "destroy")</span>
 </span></code></pre></div></td></tr></table></div>
 <ul>
 <li><code>PortConfig.schema_</code> has been renamed to <code>protocol</code>.</li>
+<li><code>ResourceDefinition</code> has been replaced by <code>ResourceList</code>, a <code>dict</code> from resource name to quantity. <code>Resources.requests</code> and <code>Resources.limits</code> are no longer models.</li>
+</ul>
+<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-20-1">1</a></span>
+<span class="normal"><a href="#__codelineno-20-2">2</a></span>
+<span class="normal"><a href="#__codelineno-20-3">3</a></span>
+<span class="normal"><a href="#__codelineno-20-4">4</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1"></a><span class="gd">- cpu = app.values.resources.requests.cpu</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2"></a><span class="gd">- storage = app.values.resources.requests.ephemeral_storage</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3"></a><span class="gi">+ cpu = app.values.resources.requests.get("cpu")</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4"></a><span class="gi">+ storage = app.values.resources.requests.get("ephemeral-storage")</span>
+</span></code></pre></div></td></tr></table></div>
+<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-21-1">1</a></span>
+<span class="normal"><a href="#__codelineno-21-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1"></a><span class="gd">- Resources(requests=ResourceDefinition(cpu="500m", memory="2G"))</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2"></a><span class="gi">+ Resources(requests={"cpu": "500m", "memory": "2G"})</span>
+</span></code></pre></div></td></tr></table></div>
+<ul>
 <li>The Helm deploy options moved from the KPOps config to <code>component.helm_config</code>. The other Helm options are in <code>get_config().helm</code>.</li>
 <li><code>HelmApp.timeout</code> has been removed.</li>
 <li><code>HelmFlags</code> has been replaced by one flags class per Helm command. Flags that all commands use are in <code>HelmChartFlags</code>.</li>
 </ul>
-<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-18-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-18-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-18-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-18-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-18-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-18-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-18-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-18-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-18-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-18-10">10</a></span>
-<span class="normal"><a href="#__codelineno-18-11">11</a></span>
-<span class="normal"><a href="#__codelineno-18-12">12</a></span>
-<span class="normal"><a href="#__codelineno-18-13">13</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1"></a><span class="gd">- from kpops.component_handlers.helm.model import HelmFlags</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2"></a><span class="gi">+ from kpops.component_handlers.helm.model import HelmChartFlags</span>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3"></a>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4"></a>
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5"></a><span class="w"> </span> class MyApp(HelmApp):
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6"></a><span class="w"> </span>     @property
-</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7"></a><span class="w"> </span>     @override
-</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8"></a><span class="gd">-     def helm_flags(self) -&gt; HelmFlags:</span>
-</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9"></a><span class="gd">-         flags = super().helm_flags</span>
-</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10"></a><span class="gi">+     def chart_flags(self) -&gt; HelmChartFlags:</span>
-</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11"></a><span class="gi">+         flags = super().chart_flags</span>
-</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12"></a><span class="w"> </span>         flags.set_file = {"config": Path("config.yaml")}
-</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13"></a><span class="w"> </span>         return flags
+<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-22-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-22-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-22-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-22-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-22-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-22-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-22-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-22-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-22-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-22-10">10</a></span>
+<span class="normal"><a href="#__codelineno-22-11">11</a></span>
+<span class="normal"><a href="#__codelineno-22-12">12</a></span>
+<span class="normal"><a href="#__codelineno-22-13">13</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1"></a><span class="gd">- from kpops.component_handlers.helm.model import HelmFlags</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2"></a><span class="gi">+ from kpops.component_handlers.helm.model import HelmChartFlags</span>
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3"></a>
+</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4"></a>
+</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5"></a><span class="w"> </span> class MyApp(HelmApp):
+</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6"></a><span class="w"> </span>     @property
+</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7"></a><span class="w"> </span>     @override
+</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8"></a><span class="gd">-     def helm_flags(self) -&gt; HelmFlags:</span>
+</span><span id="__span-22-9"><a id="__codelineno-22-9" name="__codelineno-22-9"></a><span class="gd">-         flags = super().helm_flags</span>
+</span><span id="__span-22-10"><a id="__codelineno-22-10" name="__codelineno-22-10"></a><span class="gi">+     def chart_flags(self) -&gt; HelmChartFlags:</span>
+</span><span id="__span-22-11"><a id="__codelineno-22-11" name="__codelineno-22-11"></a><span class="gi">+         flags = super().chart_flags</span>
+</span><span id="__span-22-12"><a id="__codelineno-22-12" name="__codelineno-22-12"></a><span class="w"> </span>         flags.set_file = {"config": Path("config.yaml")}
+</span><span id="__span-22-13"><a id="__codelineno-22-13" name="__codelineno-22-13"></a><span class="w"> </span>         return flags
 </span></code></pre></div></td></tr></table></div>
 <p>Override <code>deploy_flags</code> instead to change the flags for <code>helm upgrade --install</code> only.</p>
 <p>To build the flags directly, pass the chart flags as <code>chart_flags</code>:</p>
-<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-19-1">1</a></span>
-<span class="normal"><a href="#__codelineno-19-2">2</a></span>
-<span class="normal"><a href="#__codelineno-19-3">3</a></span>
-<span class="normal"><a href="#__codelineno-19-4">4</a></span>
-<span class="normal"><a href="#__codelineno-19-5">5</a></span>
-<span class="normal"><a href="#__codelineno-19-6">6</a></span>
-<span class="normal"><a href="#__codelineno-19-7">7</a></span>
-<span class="normal"><a href="#__codelineno-19-8">8</a></span>
-<span class="normal"><a href="#__codelineno-19-9">9</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1"></a><span class="gd">- HelmUpgradeInstallFlags(version="1.0.0", username="user", force=True, wait_for_jobs=True)</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2"></a><span class="gi">+ HelmUpgradeInstallFlags(</span>
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3"></a><span class="gi">+     chart_flags=HelmChartFlags(</span>
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4"></a><span class="gi">+         version="1.0.0",</span>
-</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5"></a><span class="gi">+         repo_auth=RepoAuthFlags(username="user"),</span>
-</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6"></a><span class="gi">+     ),</span>
-</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7"></a><span class="gi">+     force_replace=True,</span>
-</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8"></a><span class="gi">+     wait_for_jobs=True,</span>
-</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9"></a><span class="gi">+ )</span>
+<div class="language-diff highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-23-1">1</a></span>
+<span class="normal"><a href="#__codelineno-23-2">2</a></span>
+<span class="normal"><a href="#__codelineno-23-3">3</a></span>
+<span class="normal"><a href="#__codelineno-23-4">4</a></span>
+<span class="normal"><a href="#__codelineno-23-5">5</a></span>
+<span class="normal"><a href="#__codelineno-23-6">6</a></span>
+<span class="normal"><a href="#__codelineno-23-7">7</a></span>
+<span class="normal"><a href="#__codelineno-23-8">8</a></span>
+<span class="normal"><a href="#__codelineno-23-9">9</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1"></a><span class="gd">- HelmUpgradeInstallFlags(version="1.0.0", username="user", force=True, wait_for_jobs=True)</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2"></a><span class="gi">+ HelmUpgradeInstallFlags(</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3"></a><span class="gi">+     chart_flags=HelmChartFlags(</span>
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4"></a><span class="gi">+         version="1.0.0",</span>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5"></a><span class="gi">+         repo_auth=RepoAuthFlags(username="user"),</span>
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6"></a><span class="gi">+     ),</span>
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7"></a><span class="gi">+     force_replace=True,</span>
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8"></a><span class="gi">+     wait_for_jobs=True,</span>
+</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9"></a><span class="gi">+ )</span>
 </span></code></pre></div></td></tr></table></div>
 
 
