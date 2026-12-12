@@ -48,10 +48,10 @@
       inputTopics:
         - word-count-data-producer-topic
       errorTopic: word-count-word-count-app-dead-letter-topic
-    statefulSet: false
     labels:
       pipeline: word-count
     replicaCount: 1
+    statefulSet: false
   helm_release_name: word-count-word-count-app
   helm_name_override: word-count-word-count-app
 - type: kafka-sink-connector

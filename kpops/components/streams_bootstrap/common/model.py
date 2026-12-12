@@ -106,6 +106,23 @@ class JMXConfig(CamelCaseConfigModel, DescConfigModel):
     port: int | None = None
 
 
+class KafkaTriggerConfig(
+    SerializeAsOptionalModel, CamelCaseConfigModel, DescConfigModel
+):
+    """Settings applied to every generated Kafka lag trigger.
+
+    :param metadata: Options of the KEDA Kafka scaler, except topic. Overrides the values set by the chart, null removes them. See https://keda.sh/docs/latest/scalers/apache-kafka/
+    :param authentication_ref: Reference to a KEDA TriggerAuthentication.
+    :param metric_type: Metric type used by the HPA.
+    :param use_cached_metrics: Whether to use cached metrics for the HPA.
+    """
+
+    metadata: SerializeAsOptional[dict[str, str | int | float | bool | None]] = {}
+    authentication_ref: dict[str, str] | None = None
+    metric_type: str | None = None
+    use_cached_metrics: bool | None = None
+
+
 class StreamsAppAutoScaling(
     SerializeAsOptionalModel, CamelCaseConfigModel, DescConfigModel
 ):
@@ -136,6 +153,21 @@ class StreamsAppAutoScaling(
         down to this number of replicas.
         https://keda.sh/docs/2.9/concepts/scaling-deployments/#idlereplicacount,
         defaults to None
+    :param initial_cooldown_period: The period to wait after creation before
+        scaling. https://keda.sh/docs/latest/reference/scaledobject-spec/#initialcooldownperiod,
+        defaults to None
+    :param fallback: Replicas to fall back to when a trigger fails.
+        https://keda.sh/docs/latest/reference/scaledobject-spec/#fallback,
+        defaults to None
+    :param restore_to_original_replica_count: Whether to restore the original
+        replica count when the ScaledObject is deleted.
+        https://keda.sh/docs/latest/reference/scaledobject-spec/#advanced,
+        defaults to None
+    :param behavior: HPA scaling behavior.
+        https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#configurable-scaling-behavior,
+        defaults to None
+    :param kafka_trigger: Settings applied to every generated Kafka lag trigger,
+        defaults to None
     :param internal_topics: List of auto-generated Kafka Streams topics used by the streams app, defaults to []
     :param topics: List of topics used by the streams app, defaults to []
     :param triggers: Complete list of KEDA triggers. When set, these replace all
@@ -164,6 +196,11 @@ class StreamsAppAutoScaling(
         default=None,
         title="Idle replica count",
     )
+    initial_cooldown_period: int | None = None
+    fallback: dict[str, Any] | None = None
+    restore_to_original_replica_count: bool | None = None
+    behavior: dict[str, Any] | None = None
+    kafka_trigger: KafkaTriggerConfig | None = None
     internal_topics: SerializeAsOptional[list[str]] = []
     topics: SerializeAsOptional[list[str]] = []
     triggers: SerializeAsOptional[list[dict[str, Any]]] = []

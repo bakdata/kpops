@@ -171,6 +171,22 @@
                     "default": null,
                     "description": "Map to configure pod affinities https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity."
                 },
+                "annotations": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom annotations to attach to the deployment.",
+                    "title": "Annotations"
+                },
                 "autoscaling": {
                     "anyOf": [
                         {
@@ -182,6 +198,19 @@
                     ],
                     "default": null,
                     "description": "Kubernetes event-driven autoscaling config"
+                },
+                "backoffLimit": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The number of times to restart an unsuccessful job.",
+                    "title": "Backofflimit"
                 },
                 "commandLine": {
                     "anyOf": [
@@ -241,10 +270,29 @@
                     "description": "Custom environment variables.",
                     "title": "Env"
                 },
+                "envValueFrom": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Custom environment variables from the Downward API. Map key is used as environment variable name. Value is a Kubernetes EnvVarSource.",
+                    "title": "Envvaluefrom"
+                },
                 "files": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/FileConfig"
+                            },
                             "type": "object"
                         },
                         {
@@ -347,6 +395,7 @@
                     "default": {
                         "bootstrapServers": "${config.kafka_brokers}",
                         "config": null,
+                        "deleteOutput": null,
                         "groupId": null,
                         "inputPattern": null,
                         "inputTopics": null,
@@ -354,9 +403,27 @@
                         "labeledInputTopics": null,
                         "labeledOutputTopics": null,
                         "outputTopic": null,
-                        "schemaRegistryUrl": null
+                        "schemaRegistryUrl": null,
+                        "stateDir": null,
+                        "staticMembership": null
                     },
                     "description": "consumer-app kafka section"
+                },
+                "labels": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom labels to attach to the deployment.",
+                    "title": "Labels"
                 },
                 "livenessProbe": {
                     "anyOf": [
@@ -445,6 +512,19 @@
                     "default": [],
                     "title": "Ports"
                 },
+                "priorityClassName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "See https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/",
+                    "title": "Priorityclassname"
+                },
                 "prometheus": {
                     "anyOf": [
                         {
@@ -471,6 +551,19 @@
                     "description": "See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#probe-v1-core",
                     "title": "Readinessprobe"
                 },
+                "replicaCount": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Number of replicas.",
+                    "title": "Replicacount"
+                },
                 "resources": {
                     "anyOf": [
                         {
@@ -483,12 +576,23 @@
                     "default": null,
                     "description": "See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
                 },
+                "restartPolicy": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/RestartPolicy"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "See https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy"
+                },
                 "secretFilesRefs": {
                     "anyOf": [
                         {
                             "items": {
-                                "additionalProperties": true,
-                                "type": "object"
+                                "$ref": "#/$defs/SecretFilesRef"
                             },
                             "type": "array"
                         },
@@ -503,7 +607,9 @@
                 "secretRefs": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/SecretRef"
+                            },
                             "type": "object"
                         },
                         {
@@ -540,6 +646,19 @@
                         }
                     ],
                     "default": null
+                },
+                "serviceAccountName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Name of the service account to run the pods with.",
+                    "title": "Serviceaccountname"
                 },
                 "statefulSet": {
                     "default": false,
@@ -607,6 +726,19 @@
                     "description": "Configuration",
                     "title": "Config"
                 },
+                "deleteOutput": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether the cleanup deletes the consumer group and any output topics with their schemas instead of only resetting the offsets",
+                    "title": "Deleteoutput"
+                },
                 "groupId": {
                     "anyOf": [
                         {
@@ -632,6 +764,32 @@
                     "default": null,
                     "description": "URL of the Schema Registry",
                     "title": "Schema Registry URL"
+                },
+                "stateDir": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Directory for Kafka consumer state.",
+                    "title": "Statedir"
+                },
+                "staticMembership": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether to use Kafka static group membership.",
+                    "title": "Staticmembership"
                 }
             },
             "title": "ConsumerConfig",
@@ -769,6 +927,22 @@
                     "default": null,
                     "description": "Map to configure pod affinities https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity."
                 },
+                "annotations": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom annotations to attach to the deployment.",
+                    "title": "Annotations"
+                },
                 "autoscaling": {
                     "anyOf": [
                         {
@@ -780,6 +954,19 @@
                     ],
                     "default": null,
                     "description": "Kubernetes event-driven autoscaling config"
+                },
+                "backoffLimit": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The number of times to restart an unsuccessful job.",
+                    "title": "Backofflimit"
                 },
                 "commandLine": {
                     "anyOf": [
@@ -839,10 +1026,29 @@
                     "description": "Custom environment variables.",
                     "title": "Env"
                 },
+                "envValueFrom": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Custom environment variables from the Downward API. Map key is used as environment variable name. Value is a Kubernetes EnvVarSource.",
+                    "title": "Envvaluefrom"
+                },
                 "files": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/FileConfig"
+                            },
                             "type": "object"
                         },
                         {
@@ -954,9 +1160,27 @@
                         "labeledInputTopics": null,
                         "labeledOutputTopics": null,
                         "outputTopic": null,
-                        "schemaRegistryUrl": null
+                        "schemaRegistryUrl": null,
+                        "stateDir": null,
+                        "staticMembership": null
                     },
                     "description": "consumerproducer-app kafka section"
+                },
+                "labels": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom labels to attach to the deployment.",
+                    "title": "Labels"
                 },
                 "livenessProbe": {
                     "anyOf": [
@@ -1045,6 +1269,19 @@
                     "default": [],
                     "title": "Ports"
                 },
+                "priorityClassName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "See https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/",
+                    "title": "Priorityclassname"
+                },
                 "prometheus": {
                     "anyOf": [
                         {
@@ -1071,6 +1308,19 @@
                     "description": "See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#probe-v1-core",
                     "title": "Readinessprobe"
                 },
+                "replicaCount": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Number of replicas.",
+                    "title": "Replicacount"
+                },
                 "resources": {
                     "anyOf": [
                         {
@@ -1083,12 +1333,23 @@
                     "default": null,
                     "description": "See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
                 },
+                "restartPolicy": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/RestartPolicy"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "See https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy"
+                },
                 "secretFilesRefs": {
                     "anyOf": [
                         {
                             "items": {
-                                "additionalProperties": true,
-                                "type": "object"
+                                "$ref": "#/$defs/SecretFilesRef"
                             },
                             "type": "array"
                         },
@@ -1103,7 +1364,9 @@
                 "secretRefs": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/SecretRef"
+                            },
                             "type": "object"
                         },
                         {
@@ -1140,6 +1403,19 @@
                         }
                     ],
                     "default": null
+                },
+                "serviceAccountName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Name of the service account to run the pods with.",
+                    "title": "Serviceaccountname"
                 },
                 "statefulSet": {
                     "default": false,
@@ -1217,7 +1493,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Whether the output topics with their associated schemas and the consumer group should be deleted during the cleanup",
+                    "description": "Whether the cleanup deletes the consumer group and any output topics with their schemas instead of only resetting the offsets",
                     "title": "Deleteoutput"
                 },
                 "groupId": {
@@ -1245,6 +1521,32 @@
                     "default": null,
                     "description": "URL of the Schema Registry",
                     "title": "Schema Registry URL"
+                },
+                "stateDir": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Directory for Kafka consumer state.",
+                    "title": "Statedir"
+                },
+                "staticMembership": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether to use Kafka static group membership.",
+                    "title": "Staticmembership"
                 }
             },
             "title": "ConsumerProducerConfig",
@@ -1258,6 +1560,34 @@
             ],
             "title": "Effects",
             "type": "string"
+        },
+        "FileConfig": {
+            "description": "File to mount for the app.",
+            "properties": {
+                "content": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "File content. Can also be set with --set-file.",
+                    "title": "Content"
+                },
+                "mountPath": {
+                    "description": "Directory in which the file is mounted.",
+                    "title": "Mountpath",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "mountPath"
+            ],
+            "title": "FileConfig",
+            "type": "object"
         },
         "FromSection": {
             "additionalProperties": false,
@@ -3168,6 +3498,87 @@
             "title": "KafkaTopicConfigs",
             "type": "object"
         },
+        "KafkaTriggerConfig": {
+            "description": "Settings applied to every generated Kafka lag trigger.",
+            "properties": {
+                "authenticationRef": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Reference to a KEDA TriggerAuthentication.",
+                    "title": "Authenticationref"
+                },
+                "metadata": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "anyOf": [
+                                    {
+                                        "type": "string"
+                                    },
+                                    {
+                                        "type": "integer"
+                                    },
+                                    {
+                                        "type": "number"
+                                    },
+                                    {
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Options of the KEDA Kafka scaler, except topic. Overrides the values set by the chart, null removes them. See https://keda.sh/docs/latest/scalers/apache-kafka/",
+                    "title": "Metadata"
+                },
+                "metricType": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Metric type used by the HPA.",
+                    "title": "Metrictype"
+                },
+                "useCachedMetrics": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether to use cached metrics for the HPA.",
+                    "title": "Usecachedmetrics"
+                }
+            },
+            "title": "KafkaTriggerConfig",
+            "type": "object"
+        },
         "LabelSelector": {
             "description": "A label selector is a label query over a set of resources. The result of matchLabels and matchExpressions are ANDed. An empty label selector matches all objects. A null label selector matches no objects.",
             "properties": {
@@ -3594,9 +4005,16 @@
                     "description": "Services can reference port by name (optional).",
                     "title": "Name"
                 },
-                "schema": {
-                    "$ref": "#/$defs/ProtocolSchema",
-                    "default": "TCP",
+                "protocol": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/ProtocolSchema"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
                     "description": "Protocol for port. Must be UDP, TCP, or SCTP."
                 },
                 "servicePort": {
@@ -3760,6 +4178,22 @@
                     "default": null,
                     "description": "Map to configure pod affinities https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity."
                 },
+                "annotations": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom annotations to attach to the deployment.",
+                    "title": "Annotations"
+                },
                 "backoffLimit": {
                     "anyOf": [
                         {
@@ -3844,6 +4278,23 @@
                     "description": "Custom environment variables.",
                     "title": "Env"
                 },
+                "envValueFrom": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Custom environment variables from the Downward API. Map key is used as environment variable name. Value is a Kubernetes EnvVarSource.",
+                    "title": "Envvaluefrom"
+                },
                 "failedJobsHistoryLimit": {
                     "anyOf": [
                         {
@@ -3860,7 +4311,9 @@
                 "files": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/FileConfig"
+                            },
                             "type": "object"
                         },
                         {
@@ -3950,11 +4403,28 @@
                     "$ref": "#/$defs/ProducerConfig",
                     "default": {
                         "bootstrapServers": "${config.kafka_brokers}",
+                        "config": null,
                         "labeledOutputTopics": null,
                         "outputTopic": null,
                         "schemaRegistryUrl": null
                     },
                     "description": "Kafka Streams settings"
+                },
+                "labels": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom labels to attach to the deployment.",
+                    "title": "Labels"
                 },
                 "livenessProbe": {
                     "anyOf": [
@@ -4031,6 +4501,19 @@
                     "default": [],
                     "title": "Ports"
                 },
+                "priorityClassName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "See https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/",
+                    "title": "Priorityclassname"
+                },
                 "readinessProbe": {
                     "anyOf": [
                         {
@@ -4044,6 +4527,19 @@
                     "default": {},
                     "description": "See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#probe-v1-core",
                     "title": "Readinessprobe"
+                },
+                "replicaCount": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Number of replicas.",
+                    "title": "Replicacount"
                 },
                 "resources": {
                     "anyOf": [
@@ -4086,8 +4582,7 @@
                     "anyOf": [
                         {
                             "items": {
-                                "additionalProperties": true,
-                                "type": "object"
+                                "$ref": "#/$defs/SecretFilesRef"
                             },
                             "type": "array"
                         },
@@ -4102,7 +4597,9 @@
                 "secretRefs": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/SecretRef"
+                            },
                             "type": "object"
                         },
                         {
@@ -4140,6 +4637,19 @@
                     ],
                     "default": null
                 },
+                "serviceAccountName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Name of the service account to run the pods with.",
+                    "title": "Serviceaccountname"
+                },
                 "successfulJobsHistoryLimit": {
                     "anyOf": [
                         {
@@ -4165,6 +4675,19 @@
                     "default": null,
                     "description": "Whether to suspend the execution of the cron job.",
                     "title": "Suspend"
+                },
+                "terminationGracePeriodSeconds": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Delay for graceful application shutdown in seconds: https://pracucci.com/graceful-shutdown-of-kubernetes-pods.html",
+                    "title": "Terminationgraceperiodseconds"
                 },
                 "tolerations": {
                     "anyOf": [
@@ -4211,6 +4734,20 @@
                     "description": "Brokers",
                     "title": "Bootstrapservers",
                     "type": "string"
+                },
+                "config": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Kafka producer configuration, see https://kafka.apache.org/documentation/#producerconfigs",
+                    "title": "Config"
                 },
                 "schemaRegistryUrl": {
                     "anyOf": [
@@ -4425,13 +4962,59 @@
             "title": "RepoAuthFlags",
             "type": "object"
         },
-        "ResourceDefinition": {
-            "description": "Model representing the `limits` or `requests` section of Kubernetes resource specifications.",
+        "ResourceClaim": {
+            "description": "Reference to one entry in the resource claims of the pod.",
+            "properties": {
+                "name": {
+                    "description": "Name of one entry in `spec.resourceClaims` of the pod. It makes that resource available inside the container.",
+                    "title": "Name",
+                    "type": "string"
+                },
+                "request": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Name chosen for a request in the referenced claim. If empty, everything from the claim is made available, otherwise only the result of this request.",
+                    "title": "Request"
+                }
+            },
+            "required": [
+                "name"
+            ],
+            "title": "ResourceClaim",
+            "type": "object"
+        },
+        "ResourceList": {
+            "additionalProperties": {
+                "anyOf": [
+                    {
+                        "pattern": "^(\\d+(\\.\\d*)?|\\.\\d+)([numkMGTPE]|[KMGTPE]i|[eE][+-]?\\d+)?$",
+                        "type": "string"
+                    },
+                    {
+                        "exclusiveMinimum": 0,
+                        "type": "integer"
+                    },
+                    {
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                    },
+                    {
+                        "type": "null"
+                    }
+                ]
+            },
             "properties": {
                 "cpu": {
                     "anyOf": [
                         {
-                            "pattern": "^\\d+m$",
+                            "pattern": "^(\\d+m|\\d*[1-9]\\d*(\\.\\d+)?|\\d+\\.\\d*[1-9]\\d*)$",
                             "type": "string"
                         },
                         {
@@ -4439,11 +5022,14 @@
                             "type": "integer"
                         },
                         {
+                            "exclusiveMinimum": 0,
+                            "type": "number"
+                        },
+                        {
                             "type": "null"
                         }
                     ],
-                    "default": null,
-                    "description": "The amount of CPU for this container, expressed in milli CPUs (e.g., '300m').",
+                    "description": "The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m').",
                     "title": "Cpu"
                 },
                 "ephemeral-storage": {
@@ -4460,8 +5046,7 @@
                             "type": "null"
                         }
                     ],
-                    "default": null,
-                    "description": "The amounf of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
+                    "description": "The amount of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
                     "title": "Ephemeral-Storage"
                 },
                 "memory": {
@@ -4478,40 +5063,55 @@
                             "type": "null"
                         }
                     ],
-                    "default": null,
                     "description": "The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').",
                     "title": "Memory"
                 }
             },
-            "title": "ResourceDefinition",
+            "title": "ResourceList",
             "type": "object"
         },
         "Resources": {
             "description": "Model representing the resource specifications for a Kubernetes container.",
             "properties": {
+                "claims": {
+                    "anyOf": [
+                        {
+                            "items": {
+                                "$ref": "#/$defs/ResourceClaim"
+                            },
+                            "type": "array"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": [],
+                    "description": "The resource claims of the pod that are used by the container.",
+                    "title": "Claims"
+                },
                 "limits": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/ResourceDefinition"
+                            "$ref": "#/$defs/ResourceList"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "The maximum resource limits for the container."
+                    "description": "The maximum resource limits for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`)."
                 },
                 "requests": {
                     "anyOf": [
                         {
-                            "$ref": "#/$defs/ResourceDefinition"
+                            "$ref": "#/$defs/ResourceList"
                         },
                         {
                             "type": "null"
                         }
                     ],
                     "default": null,
-                    "description": "The minimum resource requirements for the container."
+                    "description": "The minimum resource requirements for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`)."
                 }
             },
             "title": "Resources",
@@ -4525,6 +5125,80 @@
             ],
             "title": "RestartPolicy",
             "type": "string"
+        },
+        "SecretFilesRef": {
+            "description": "Existing secret mounted as a volume.",
+            "properties": {
+                "mountPath": {
+                    "description": "Path at which the volume is mounted.",
+                    "title": "Mountpath",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name of the secret.",
+                    "title": "Name",
+                    "type": "string"
+                },
+                "readOnly": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether to mount the volume read-only.",
+                    "title": "Readonly"
+                },
+                "subPath": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Path within the volume to mount.",
+                    "title": "Subpath"
+                },
+                "volume": {
+                    "description": "Name of the volume.",
+                    "title": "Volume",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "name",
+                "volume",
+                "mountPath"
+            ],
+            "title": "SecretFilesRef",
+            "type": "object"
+        },
+        "SecretRef": {
+            "description": "Reference to a key of an existing secret.",
+            "properties": {
+                "key": {
+                    "description": "Key in the secret.",
+                    "title": "Key",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name of the secret.",
+                    "title": "Name",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "name",
+                "key"
+            ],
+            "title": "SecretRef",
+            "type": "object"
         },
         "ServerSideApply": {
             "anyOf": [
@@ -4719,6 +5393,20 @@
                     "description": "List of KEDA triggers appended to the generated Kafka lag triggers, see https://keda.sh/docs/latest/scalers/",
                     "title": "Additionaltriggers"
                 },
+                "behavior": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "HPA scaling behavior. https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#configurable-scaling-behavior",
+                    "title": "Behavior"
+                },
                 "cooldownPeriod": {
                     "anyOf": [
                         {
@@ -4738,6 +5426,20 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
+                "fallback": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Replicas to fall back to when a trigger fails. https://keda.sh/docs/latest/reference/scaledobject-spec/#fallback",
+                    "title": "Fallback"
+                },
                 "idleReplicas": {
                     "anyOf": [
                         {
@@ -4750,6 +5452,19 @@
                     "default": null,
                     "description": "If this property is set, KEDA will scale the resource down to this number of replicas. https://keda.sh/docs/2.9/concepts/scaling-deployments/#idlereplicacount",
                     "title": "Idle replica count"
+                },
+                "initialCooldownPeriod": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The period to wait after creation before scaling. https://keda.sh/docs/latest/reference/scaledobject-spec/#initialcooldownperiod",
+                    "title": "Initialcooldownperiod"
                 },
                 "internalTopics": {
                     "anyOf": [
@@ -4766,6 +5481,18 @@
                     "default": [],
                     "description": "List of auto-generated Kafka Streams topics used by the streams app",
                     "title": "Internaltopics"
+                },
+                "kafkaTrigger": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/KafkaTriggerConfig"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Settings applied to every generated Kafka lag trigger"
                 },
                 "lagThreshold": {
                     "anyOf": [
@@ -4831,6 +5558,19 @@
                     "default": null,
                     "description": "This is the interval to check each trigger on. https://keda.sh/docs/2.9/concepts/scaling-deployments/#pollinginterval",
                     "title": "Pollinginterval"
+                },
+                "restoreToOriginalReplicaCount": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether to restore the original replica count when the ScaledObject is deleted. https://keda.sh/docs/latest/reference/scaledobject-spec/#advanced",
+                    "title": "Restoretooriginalreplicacount"
                 },
                 "scalingModifiers": {
                     "anyOf": [
@@ -4899,6 +5639,22 @@
                     "default": null,
                     "description": "Map to configure pod affinities https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity."
                 },
+                "annotations": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom annotations to attach to the deployment.",
+                    "title": "Annotations"
+                },
                 "autoscaling": {
                     "anyOf": [
                         {
@@ -4910,6 +5666,19 @@
                     ],
                     "default": null,
                     "description": "Kubernetes event-driven autoscaling config"
+                },
+                "backoffLimit": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The number of times to restart an unsuccessful job.",
+                    "title": "Backofflimit"
                 },
                 "commandLine": {
                     "anyOf": [
@@ -4969,10 +5738,29 @@
                     "description": "Custom environment variables.",
                     "title": "Env"
                 },
+                "envValueFrom": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Custom environment variables from the Downward API. Map key is used as environment variable name. Value is a Kubernetes EnvVarSource.",
+                    "title": "Envvaluefrom"
+                },
                 "files": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/FileConfig"
+                            },
                             "type": "object"
                         },
                         {
@@ -5084,9 +5872,27 @@
                         "labeledInputTopics": null,
                         "labeledOutputTopics": null,
                         "outputTopic": null,
-                        "schemaRegistryUrl": null
+                        "schemaRegistryUrl": null,
+                        "stateDir": null,
+                        "staticMembership": null
                     },
                     "description": "streams-bootstrap kafka section"
+                },
+                "labels": {
+                    "anyOf": [
+                        {
+                            "additionalProperties": {
+                                "type": "string"
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": {},
+                    "description": "Map of custom labels to attach to the deployment.",
+                    "title": "Labels"
                 },
                 "livenessProbe": {
                     "anyOf": [
@@ -5175,6 +5981,19 @@
                     "default": [],
                     "title": "Ports"
                 },
+                "priorityClassName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "See https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/",
+                    "title": "Priorityclassname"
+                },
                 "prometheus": {
                     "anyOf": [
                         {
@@ -5201,6 +6020,19 @@
                     "description": "See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.25/#probe-v1-core",
                     "title": "Readinessprobe"
                 },
+                "replicaCount": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Number of replicas.",
+                    "title": "Replicacount"
+                },
                 "resources": {
                     "anyOf": [
                         {
@@ -5213,12 +6045,23 @@
                     "default": null,
                     "description": "See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
                 },
+                "restartPolicy": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/RestartPolicy"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "See https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy"
+                },
                 "secretFilesRefs": {
                     "anyOf": [
                         {
                             "items": {
-                                "additionalProperties": true,
-                                "type": "object"
+                                "$ref": "#/$defs/SecretFilesRef"
                             },
                             "type": "array"
                         },
@@ -5233,7 +6076,9 @@
                 "secretRefs": {
                     "anyOf": [
                         {
-                            "additionalProperties": true,
+                            "additionalProperties": {
+                                "$ref": "#/$defs/SecretRef"
+                            },
                             "type": "object"
                         },
                         {
@@ -5270,6 +6115,19 @@
                         }
                     ],
                     "default": null
+                },
+                "serviceAccountName": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Name of the service account to run the pods with.",
+                    "title": "Serviceaccountname"
                 },
                 "statefulSet": {
                     "default": false,
@@ -5375,6 +6233,32 @@
                     "default": null,
                     "description": "URL of the Schema Registry",
                     "title": "Schema Registry URL"
+                },
+                "stateDir": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Directory for Kafka Streams state.",
+                    "title": "Statedir"
+                },
+                "staticMembership": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "Whether to use Kafka static group membership.",
+                    "title": "Staticmembership"
                 }
             },
             "title": "StreamsConfig",
@@ -5410,17 +6294,41 @@
             "description": "Represents the different Kubernetes tolerations.\nhttps://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
             "properties": {
                 "effect": {
-                    "$ref": "#/$defs/Effects",
-                    "description": "The effect to tolerate."
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Effects"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The effect to tolerate. Empty means match all taint effects."
                 },
                 "key": {
-                    "description": "The key that the toleration applies to.",
-                    "title": "Key",
-                    "type": "string"
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists.",
+                    "title": "Key"
                 },
                 "operator": {
-                    "$ref": "#/$defs/Operation",
-                    "description": "The operator ('Exists' or 'Equal')."
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Operation"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The operator ('Exists' or 'Equal'). Defaults to Equal."
                 },
                 "tolerationSeconds": {
                     "anyOf": [
@@ -5432,7 +6340,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "The duration for which the toleration is valid.",
+                    "description": "The duration for which the toleration is valid. Only allowed if the effect is NoExecute.",
                     "title": "Tolerationseconds"
                 },
                 "value": {
@@ -5445,15 +6353,10 @@
                         }
                     ],
                     "default": null,
-                    "description": "The value to match for the key.",
+                    "description": "The value to match for the key. If the operator is Exists, the value must be empty.",
                     "title": "Value"
                 }
             },
-            "required": [
-                "key",
-                "operator",
-                "effect"
-            ],
             "title": "Toleration",
             "type": "object"
         },
