@@ -54,6 +54,20 @@ class TestKafkaSourceConnector(TestKafkaConnector):
     def test_supports_from_section(self) -> None:
         assert not issubclass(KafkaSourceConnector, ConsumesTopics)
 
+    def test_rejects_error_topic(self, connector_config: KafkaConnectorConfig) -> None:
+        with pytest.raises(
+            ValueError, match="Source connectors do not support error topics"
+        ):
+            KafkaSourceConnector(
+                name=CONNECTOR_NAME,
+                config=connector_config,
+                to=ToSection(
+                    topics={
+                        TopicName("error"): TopicConfig(type=OutputTopicTypes.ERROR)
+                    }
+                ),
+            )
+
     def test_connector_config_parsing(
         self, connector_config: KafkaConnectorConfig
     ) -> None:

@@ -22,11 +22,6 @@
         type: input # Implied when role is NOT specified
       other-producer:
         label: some-role # Implies `type` to be extra
-      component-as-input-pattern:
-        type: pattern # Implied to be an input pattern if `label` is undefined
-      component-as-extra-pattern:
-        type: pattern # Implied to be an extra pattern if `label` is defined
-        label: some-role
   namespace: namespace # required
   # Helm repository configuration (optional)
   # If not set the helm repo add will not be called. Useful when using local Helm charts

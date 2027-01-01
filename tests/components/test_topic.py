@@ -5,6 +5,13 @@ from typing import ClassVar
 import pydantic
 import pytest
 
+from kpops.components.base_components.models import TopicName
+from kpops.components.base_components.models.from_section import (
+    ComponentName,
+    FromSection,
+    FromTopic,
+    InputTopicTypes,
+)
 from kpops.components.common.topic import (
     KafkaTopic,
     KafkaTopicConfigs,
@@ -157,3 +164,16 @@ class TestKafkaTopicConfigs:
         else:
             with pytest.raises(pydantic.ValidationError):
                 KafkaTopicConfigs.model_validate({key: value})
+
+
+def test_from_section_rejects_component_pattern() -> None:
+    FromSection(topics={TopicName("input-.*"): FromTopic(type=InputTopicTypes.PATTERN)})
+    with pytest.raises(
+        pydantic.ValidationError,
+        match=re.escape("`type: pattern` is only supported in `from.topics`"),
+    ):
+        FromSection(
+            components={
+                ComponentName("producer"): FromTopic(type=InputTopicTypes.PATTERN)
+            }
+        )

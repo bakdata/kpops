@@ -128,12 +128,9 @@
   enabled: true
   to:
     topics:
-      kafka-sink-connector:
-        type: output
-        configs: {}
       should-inflate-inflated-sink-connector:
+        type: error
         configs: {}
-        label: test
     models: {}
   config:
     batch.size: '2000'
@@ -141,6 +138,7 @@
     behavior.on.null.values: delete
     connection.compression: 'true'
     connector.class: io.confluent.connect.elasticsearch.ElasticsearchSinkConnector
+    errors.deadletterqueue.topic.name: should-inflate-inflated-sink-connector
     key.ignore: 'false'
     linger.ms: '5000'
     max.buffered.records: '20000'
@@ -173,8 +171,6 @@
       bootstrapServers: http://k8kafka-cp-kafka-headless.kpops.svc.cluster.local:9092
       schemaRegistryUrl: http://localhost:8081/
       outputTopic: resources-pipeline-with-inflate-should-inflate-should-inflate-inflated-streams-app
-      inputTopics:
-        - kafka-sink-connector
       errorTopic: resources-pipeline-with-inflate-should-inflate-inflated-streams-app-error
       config:
         large.message.id.generator: com.bakdata.kafka.MurmurHashIdGenerator

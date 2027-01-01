@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 from typing import Any, ClassVar, NewType
 
-from pydantic import ConfigDict, model_validator
+from pydantic import ConfigDict, field_validator, model_validator
 
 from kpops.components.base_components.models import TopicName
 from kpops.utils.pydantic import DescConfigModel
@@ -57,3 +57,13 @@ class FromSection(DescConfigModel):
     components: dict[ComponentName, FromTopic] = {}
 
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
+
+    @field_validator("components")
+    @classmethod
+    def reject_component_patterns(
+        cls, components: dict[ComponentName, FromTopic]
+    ) -> dict[ComponentName, FromTopic]:
+        if any(topic.type == InputTopicTypes.PATTERN for topic in components.values()):
+            msg = "`type: pattern` is only supported in `from.topics`"
+            raise ValueError(msg)
+        return components

@@ -51,11 +51,8 @@ class ShouldInflate(StreamsApp):
                         },
                         to=ToSection(
                             topics={
-                                TopicName("${component.type}"): TopicConfig(
-                                    type=OutputTopicTypes.OUTPUT
-                                ),
                                 TopicName("${component.name}"): TopicConfig(
-                                    type=None, label="test"
+                                    type=OutputTopicTypes.ERROR
                                 ),
                             }
                         ),

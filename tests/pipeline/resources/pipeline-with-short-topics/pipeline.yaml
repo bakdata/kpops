@@ -4,12 +4,6 @@
 - type: producer-app
   name: component-extra
 
-- type: producer-app
-  name: component-input-pattern
-
-- type: producer-app
-  name: component-extra-pattern
-
 - type: streams-app
   name: simple-app
   from:
@@ -17,9 +11,4 @@
       component-input:
         type: null
       component-extra:
-        label: role
-      component-input-pattern:
-        type: pattern
-      component-extra-pattern:
-        type: pattern
         label: role
