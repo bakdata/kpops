@@ -37,9 +37,9 @@
         a.config: a
         b.config: b
         large.message.id.generator: com.bakdata.kafka.MurmurHashIdGenerator
-    statefulSet: false
     labels:
       label-a: a
       label-b: b
+    statefulSet: false
   helm_release_name: app
   helm_name_override: app

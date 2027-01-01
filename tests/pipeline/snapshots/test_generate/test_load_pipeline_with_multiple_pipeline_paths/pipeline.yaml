@@ -109,6 +109,7 @@
         memory: 3G
     commandLine:
       TYPE: nothing
+    replicaCount: 4
     autoscaling:
       enabled: true
       lagThreshold: 10000
@@ -117,7 +118,6 @@
       topics:
         - resources-pipeline-folders-pipeline-3-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name-a-long-name
     statefulSet: false
-    replicaCount: 4
   helm_release_name: resources-pipeline-folders-pipeline-3-a-long-na-f9195
   helm_name_override: resources-pipeline-folders-pipeline-3-a-long-name-a-long--f9195
 

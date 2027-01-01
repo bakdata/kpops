@@ -23,11 +23,11 @@
       outputTopic: resources-component-type-substitution-scheduled-producer
     commandLine:
       FAKE_ARG: fake-arg-value
-    schedule: 30 3/8 * * *
     labels:
       app_name: scheduled-producer
       app_schedule: 30 3/8 * * *
       app_type: scheduled-producer
+    schedule: 30 3/8 * * *
   helm_release_name: resources-component-type-substitution-scheduled-b0010
   helm_name_override: resources-component-type-substitution-schedule-b0010
 - type: converter
@@ -115,6 +115,13 @@
         memory: 3G
     commandLine:
       TYPE: nothing
+    labels:
+      app_name: filter-app
+      app_resources_requests_memory: 3G
+      app_type: filter
+      filter: filter-app-filter
+      test_placeholder_in_placeholder: filter-app-filter
+    replicaCount: 4
     autoscaling:
       enabled: true
       lagThreshold: 10000
@@ -123,13 +130,6 @@
       topics:
         - resources-component-type-substitution-filter-app
     statefulSet: false
-    labels:
-      app_name: filter-app
-      app_resources_requests_memory: 3G
-      app_type: filter
-      filter: filter-app-filter
-      test_placeholder_in_placeholder: filter-app-filter
-    replicaCount: 4
   helm_release_name: resources-component-type-substitution-filter-app
   helm_name_override: resources-component-type-substitution-filter-app
 

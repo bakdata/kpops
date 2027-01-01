@@ -3,7 +3,7 @@ import re
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 from pytest_mock import MockerFixture
 
 from kpops.component_handlers.helm.model import (
@@ -17,10 +17,15 @@ from kpops.components.common.kubernetes_model import (
     NodeAffinity,
     NodeSelectorTerm,
     PreferredSchedulingTerm,
-    ResourceDefinition,
+    ResourceList,
+    Resources,
+    Toleration,
 )
 from kpops.components.streams_bootstrap.base import StreamsBootstrap
-from kpops.components.streams_bootstrap.model import StreamsBootstrapValues
+from kpops.components.streams_bootstrap.consumer.model import ConsumerAppValues
+from kpops.components.streams_bootstrap.model import PortConfig, StreamsBootstrapValues
+from kpops.components.streams_bootstrap.producer.model import ProducerAppValues
+from kpops.components.streams_bootstrap.streams.model import StreamsAppValues
 
 
 @pytest.mark.usefixtures("mock_env")
@@ -239,6 +244,10 @@ class TestStreamsBootstrap:
             pytest.param({"cpu": 1}, None, id="cpu int"),
             pytest.param({"cpu": "1"}, None, id="cpu str without unit"),
             pytest.param({"cpu": "10m"}, None, id="cpu str milli CPU"),
+            pytest.param({"cpu": 0.1}, None, id="cpu float"),
+            pytest.param({"cpu": 0.5}, None, id="cpu float half"),
+            pytest.param({"cpu": "0.5"}, None, id="cpu str decimal"),
+            pytest.param({"cpu": "1.5"}, None, id="cpu str decimal above 1"),
             pytest.param(
                 {"cpu": "100foo"},
                 ValidationError,
@@ -249,6 +258,28 @@ class TestStreamsBootstrap:
                 {"cpu": -1},
                 ValidationError,
                 id="cpu int disallow negative",
+            ),
+            pytest.param({"cpu": 0.0}, ValidationError, id="cpu float disallow 0"),
+            pytest.param(
+                {"cpu": -0.5},
+                ValidationError,
+                id="cpu float disallow negative",
+            ),
+            pytest.param({"cpu": "0"}, ValidationError, id="cpu str disallow 0"),
+            pytest.param(
+                {"cpu": "0.0"},
+                ValidationError,
+                id="cpu str disallow decimal 0",
+            ),
+            pytest.param(
+                {"cpu": "-0.5"},
+                ValidationError,
+                id="cpu str disallow negative",
+            ),
+            pytest.param(
+                {"cpu": "0.5m"},
+                ValidationError,
+                id="cpu str disallow decimal milli CPU",
             ),
             pytest.param({"memory": 1}, None, id="memory int"),
             pytest.param({"memory": "1"}, None, id="memory str without unit"),
@@ -312,9 +343,51 @@ class TestStreamsBootstrap:
                 ValidationError,
                 id="ephemeral-storage int disallow negative",
             ),
+            pytest.param({"nvidia.com/gpu": 1}, None, id="other int"),
+            pytest.param({"nvidia.com/gpu": 0.5}, None, id="other float"),
+            pytest.param({"nvidia.com/gpu": "1"}, None, id="other str without unit"),
+            pytest.param({"hugepages-2Mi": "100Mi"}, None, id="other str mebibyte"),
+            pytest.param({"example.com/foo": "500m"}, None, id="other str milli"),
+            pytest.param({"example.com/foo": "1.5"}, None, id="other str decimal"),
+            pytest.param({"example.com/foo": "1e3"}, None, id="other str exponent"),
+            pytest.param(
+                {"nvidia.com/gpu": 0},
+                ValidationError,
+                id="other int disallow 0",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": -1},
+                ValidationError,
+                id="other int disallow negative",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": -0.5},
+                ValidationError,
+                id="other float disallow negative",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": "-1"},
+                ValidationError,
+                id="other str disallow negative",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": "one"},
+                ValidationError,
+                id="other str disallow regex mismatch",
+            ),
+            pytest.param(
+                {"nvidia.com/gpu": {"count": 1}},
+                ValidationError,
+                id="other disallow mapping",
+            ),
+            pytest.param(
+                {"memory": "100m", "nvidia.com/gpu": 1},
+                ValidationError,
+                id="memory str disallow milli next to other",
+            ),
         ],
     )
-    def test_resource_definition(
+    def test_resource_list(
         self,
         input: dict[str, Any],
         expectation: type[Exception] | None,
@@ -325,7 +398,61 @@ class TestStreamsBootstrap:
             context = pytest.raises(expectation)
 
         with context:
-            assert ResourceDefinition.model_validate(input)
+            assert TypeAdapter(ResourceList).validate_python(input) == input
+
+    @pytest.mark.parametrize("cpu", [1, 0.1, 0.5, "0.5", "1", "500m"])
+    def test_resource_list_dumps_cpu_as_written(self, cpu: float | str) -> None:
+        resources = Resources.model_validate({"requests": {"cpu": cpu}})
+        assert resources.requests
+        assert type(resources.requests["cpu"]) is type(cpu)
+        dumped = resources.model_dump(by_alias=True, exclude_none=True)
+        assert dumped == {"requests": {"cpu": cpu}}
+        assert type(dumped["requests"]["cpu"]) is type(cpu)
+
+    def test_resources_keep_other_resource_names(self) -> None:
+        values = {
+            "requests": {"cpu": 1, "memory": "2G", "nvidia.com/gpu": 1},
+            "limits": {"ephemeral-storage": "1Gi", "hugepages-2Mi": "100Mi"},
+        }
+        resources = Resources.model_validate(values)
+        assert resources.requests == values["requests"]
+        assert resources.limits == values["limits"]
+        assert resources.model_dump(by_alias=True, exclude_none=True) == values
+
+    def test_resources_omit_null_quantities(self) -> None:
+        resources = Resources.model_validate(
+            {"limits": {"cpu": None, "memory": "2G", "nvidia.com/gpu": None}}
+        )
+        assert resources.model_dump(by_alias=True, exclude_none=True) == {
+            "limits": {"memory": "2G"}
+        }
+
+    def test_resources_claims(self) -> None:
+        resources = Resources.model_validate({"requests": {"cpu": 1}})
+        assert resources.claims == []
+        assert resources.model_dump(by_alias=True, exclude_none=True) == {
+            "requests": {"cpu": 1}
+        }
+
+        values = {
+            "requests": {"cpu": 1},
+            "claims": [{"name": "gpu"}, {"name": "gpu-pair", "request": "first"}],
+        }
+        resources = Resources.model_validate(values)
+        assert resources.model_dump(by_alias=True, exclude_none=True) == values
+
+    @pytest.mark.parametrize(
+        "claims",
+        [
+            pytest.param([{}], id="missing name"),
+            pytest.param([{"request": "first"}], id="request without name"),
+            pytest.param(["gpu"], id="str"),
+            pytest.param({"name": "gpu"}, id="not a list"),
+        ],
+    )
+    def test_resources_claims_invalid(self, claims: Any) -> None:
+        with pytest.raises(ValidationError):
+            Resources.model_validate({"claims": claims})
 
     def test_node_affinity(self) -> None:
         node_affinity = NodeAffinity()
@@ -347,6 +474,95 @@ class TestStreamsBootstrap:
                 }
             ],
         }
+
+    @pytest.mark.parametrize(
+        "input",
+        [
+            pytest.param({"operator": "Exists"}, id="match all taints"),
+            pytest.param(
+                {"operator": "Exists", "effect": "NoSchedule"},
+                id="match all keys with effect",
+            ),
+            pytest.param({"key": "gpu", "operator": "Exists"}, id="without effect"),
+            pytest.param({"key": "gpu", "value": "true"}, id="without operator"),
+            pytest.param({"key": "gpu"}, id="key only"),
+            pytest.param(
+                {
+                    "key": "gpu",
+                    "operator": "Equal",
+                    "value": "true",
+                    "effect": "NoSchedule",
+                },
+                id="all match fields",
+            ),
+            pytest.param(
+                {
+                    "key": "node.kubernetes.io/unreachable",
+                    "operator": "Exists",
+                    "effect": "NoExecute",
+                    "tolerationSeconds": 300,
+                },
+                id="toleration seconds with NoExecute",
+            ),
+        ],
+    )
+    def test_toleration(self, input: dict[str, Any]) -> None:
+        toleration = Toleration.model_validate(input)
+        assert toleration.model_dump(by_alias=True, exclude_none=True) == input
+
+    @pytest.mark.parametrize(
+        ("input", "message"),
+        [
+            pytest.param(
+                {},
+                "If the key is empty, the operator must be Exists.",
+                id="empty",
+            ),
+            pytest.param(
+                {"operator": "Equal", "value": "true"},
+                "If the key is empty, the operator must be Exists.",
+                id="Equal without key",
+            ),
+            pytest.param(
+                {"key": "", "effect": "NoSchedule"},
+                "If the key is empty, the operator must be Exists.",
+                id="empty key without operator",
+            ),
+            pytest.param(
+                {"key": "gpu", "operator": "Exists", "value": "true"},
+                "If the operator is Exists, the value must be empty.",
+                id="Exists with value",
+            ),
+            pytest.param(
+                {"key": "gpu", "operator": "Exists", "tolerationSeconds": 300},
+                "If tolerationSeconds is set, the effect must be NoExecute.",
+                id="toleration seconds without effect",
+            ),
+            pytest.param(
+                {
+                    "key": "gpu",
+                    "operator": "Exists",
+                    "effect": "NoSchedule",
+                    "tolerationSeconds": 300,
+                },
+                "If tolerationSeconds is set, the effect must be NoExecute.",
+                id="toleration seconds with NoSchedule",
+            ),
+            pytest.param(
+                {"key": "gpu", "operator": "In"},
+                "Input should be 'Exists' or 'Equal'",
+                id="unknown operator",
+            ),
+            pytest.param(
+                {"key": "gpu", "effect": "Evict"},
+                "Input should be 'NoExecute', 'NoSchedule' or 'PreferNoSchedule'",
+                id="unknown effect",
+            ),
+        ],
+    )
+    def test_toleration_invalid(self, input: dict[str, Any], message: str) -> None:
+        with pytest.raises(ValidationError, match=re.escape(message)):
+            Toleration.model_validate(input)
 
     def test_secret_files_refs(self) -> None:
         model = StreamsBootstrap.model_validate(
@@ -370,3 +586,85 @@ class TestStreamsBootstrap:
             },
         )
         assert model.values.secret_files_refs
+
+    @pytest.mark.parametrize("values_cls", [StreamsAppValues, ConsumerAppValues])
+    def test_chart_values_round_trip(
+        self, values_cls: type[StreamsBootstrapValues]
+    ) -> None:
+        values = {
+            "image": "app",
+            "kafka": {
+                "bootstrapServers": "localhost:9092",
+                "staticMembership": True,
+                "stateDir": "/state",
+                "deleteOutput": True,
+            },
+            "replicaCount": 2,
+            "annotations": {"a": "b"},
+            "labels": {"c": "d"},
+            "envValueFrom": {"NODE": {"fieldRef": {"fieldPath": "spec.nodeName"}}},
+            "serviceAccountName": "sa",
+            "priorityClassName": "high",
+            "resources": {
+                "requests": {"cpu": 0.5, "memory": "2G"},
+                "limits": {"cpu": "500m", "nvidia.com/gpu": 1},
+                "claims": [{"name": "gpu", "request": "first"}],
+            },
+            "tolerations": [
+                {"operator": "Exists"},
+                {"key": "gpu", "operator": "Equal", "value": "true"},
+            ],
+            "prometheus": {
+                "jmx": {"resources": {"requests": {"cpu": "100m", "memory": 104857600}}}
+            },
+            "terminationGracePeriodSeconds": 60,
+            "restartPolicy": "Never",
+            "backoffLimit": 3,
+            "ports": [{"containerPort": 8080, "name": "http", "protocol": "UDP"}],
+            "files": {"log4j2.xml": {"mountPath": "app/resources", "content": "x"}},
+            "secretRefs": {"SECRET": {"name": "secret", "key": "key"}},
+            "secretFilesRefs": [
+                {"name": "secret", "volume": "vol", "mountPath": "/etc", "subPath": "p"}
+            ],
+            "autoscaling": {
+                "enabled": True,
+                "initialCooldownPeriod": 10,
+                "fallback": {"failureThreshold": 3, "replicas": 2},
+                "restoreToOriginalReplicaCount": True,
+                "behavior": {"scaleDown": {"stabilizationWindowSeconds": 300}},
+                "kafkaTrigger": {
+                    "metadata": {
+                        "activationLagThreshold": "100",
+                        "offsetResetPolicy": None,
+                    },
+                    "authenticationRef": {"name": "kafka-auth"},
+                    "metricType": "AverageValue",
+                    "useCachedMetrics": True,
+                },
+            },
+        }
+        model = values_cls.model_validate(values)
+        assert model.model_extra == {}
+        assert (
+            model.model_dump(by_alias=True, exclude_none=True, exclude_defaults=True)
+            == values
+        )
+
+    def test_producer_kafka_config(self) -> None:
+        values = {
+            "image": "app",
+            "kafka": {
+                "bootstrapServers": "localhost:9092",
+                "config": {"max.request.size": "1000000"},
+            },
+        }
+        model = ProducerAppValues.model_validate(values)
+        assert model.kafka.model_extra == {}
+        assert model.model_dump(by_alias=True, exclude_none=True) == values
+
+    def test_ports_reject_schema(self) -> None:
+        with pytest.raises(
+            ValidationError,
+            match=r"'schema' is not supported, use 'protocol' instead\.",
+        ):
+            PortConfig.model_validate({"containerPort": 8080, "schema": "UDP"})

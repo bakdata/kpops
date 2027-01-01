@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated
 
 import pydantic
 from pydantic import Field, model_validator
+from typing_extensions import TypedDict
 
 from kpops.utils.pydantic import (
     CamelCaseConfigModel,
@@ -265,54 +266,109 @@ class Toleration(DescConfigModel, CamelCaseConfigModel):
 
     https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/
 
-    :param key: The key that the toleration applies to.
-    :param operator: The operator ('Exists' or 'Equal').
-    :param value: The value to match for the key.
-    :param effect: The effect to tolerate.
-    :param toleration_seconds: The duration for which the toleration is valid.
+    :param key: The key that the toleration applies to. Empty means match all taint keys. If the key is empty, operator must be Exists.
+    :param operator: The operator ('Exists' or 'Equal'). Defaults to Equal.
+    :param value: The value to match for the key. If the operator is Exists, the value must be empty.
+    :param effect: The effect to tolerate. Empty means match all taint effects.
+    :param toleration_seconds: The duration for which the toleration is valid. Only allowed if the effect is NoExecute.
     """
 
-    key: str
+    key: str | None = None
 
-    operator: Operation
+    operator: Operation | None = None
 
-    effect: Effects
+    effect: Effects | None = None
 
     value: str | None = None
 
     toleration_seconds: int | None = None
 
+    @model_validator(mode="after")
+    def validate_combination(self) -> Self:
+        if not self.key:
+            assert self.operator == Operation.EXISTS, (
+                "If the key is empty, the operator must be Exists."
+            )
+        if self.operator == Operation.EXISTS:
+            assert not self.value, "If the operator is Exists, the value must be empty."
+        if self.toleration_seconds is not None:
+            assert self.effect == Effects.NO_EXECUTE, (
+                "If tolerationSeconds is set, the effect must be NoExecute."
+            )
+        return self
 
-CPUStr = Annotated[str, pydantic.StringConstraints(pattern=r"^\d+m$")]
+
+CPUStr = Annotated[
+    # Matches milli CPUs or a positive decimal number: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-cpu
+    str,
+    pydantic.StringConstraints(
+        pattern=r"^(\d+m|\d*[1-9]\d*(\.\d+)?|\d+\.\d*[1-9]\d*)$"
+    ),
+]
 MemoryStr = Annotated[
     # Matches plain number string or number with valid suffixes: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#meaning-of-memory
     str,
     pydantic.StringConstraints(pattern=r"^\d+(\.\d+)?([EPTGMk]|Ei|Pi|Ti|Gi|Mi|Ki)?$"),
 ]
+QuantityStr = Annotated[
+    # Matches the Kubernetes quantity format without a sign: https://kubernetes.io/docs/reference/kubernetes-api/common-definitions/quantity/
+    str,
+    pydantic.StringConstraints(
+        pattern=r"^(\d+(\.\d*)?|\.\d+)([numkMGTPE]|[KMGTPE]i|[eE][+-]?\d+)?$"
+    ),
+]
+
+CPU = CPUStr | pydantic.PositiveInt | pydantic.PositiveFloat
+Memory = MemoryStr | pydantic.PositiveInt
+Quantity = QuantityStr | pydantic.PositiveInt | pydantic.PositiveFloat
 
 
-class ResourceDefinition(DescConfigModel):
-    """Model representing the `limits` or `requests` section of Kubernetes resource specifications.
+ResourceList = TypedDict(
+    "ResourceList",
+    {
+        "cpu": Annotated[
+            CPU | None,
+            Field(
+                description="The amount of CPU for this container, as number of CPUs (e.g., 0.5) or string in milli CPUs (e.g., '300m')."
+            ),
+        ],
+        "memory": Annotated[
+            Memory | None,
+            Field(
+                description="The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G')."
+            ),
+        ],
+        "ephemeral-storage": Annotated[
+            Memory | None,
+            Field(
+                description="The amount of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G')."
+            ),
+        ],
+    },
+    total=False,
+    extra_items=Quantity | None,
+)
 
-    :param cpu: The amount of CPU for this container, expressed in milli CPUs (e.g., '300m').
-    :param memory: The amount of memory for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').
-    :param ephemeral_storage: The amounf of local ephemeral storage for this container, as integer or string with valid units such as 'Mi' or 'Gi' (e.g., '2G').
+
+class ResourceClaim(DescConfigModel):
+    """Reference to one entry in the resource claims of the pod.
+
+    :param name: Name of one entry in `spec.resourceClaims` of the pod. It makes that resource available inside the container.
+    :param request: Name chosen for a request in the referenced claim. If empty, everything from the claim is made available, otherwise only the result of this request.
     """
 
-    cpu: CPUStr | pydantic.PositiveInt | None = None
-    memory: MemoryStr | pydantic.PositiveInt | None = None
-    ephemeral_storage: MemoryStr | pydantic.PositiveInt | None = Field(
-        default=None,
-        alias="ephemeral-storage",
-    )
+    name: str
+    request: str | None = None
 
 
-class Resources(DescConfigModel):
+class Resources(SerializeAsOptionalModel, DescConfigModel):
     """Model representing the resource specifications for a Kubernetes container.
 
-    :param requests: The minimum resource requirements for the container.
-    :param limits: The maximum resource limits for the container.
+    :param requests: The minimum resource requirements for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`).
+    :param limits: The maximum resource limits for the container, as map of resource name to quantity (e.g., `cpu`, `memory`, `ephemeral-storage` or `nvidia.com/gpu`).
+    :param claims: The resource claims of the pod that are used by the container.
     """
 
-    requests: ResourceDefinition | None = None
-    limits: ResourceDefinition | None = None
+    requests: ResourceList | None = None
+    limits: ResourceList | None = None
+    claims: SerializeAsOptional[list[ResourceClaim]] = []
