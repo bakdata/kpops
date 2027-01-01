@@ -9,7 +9,7 @@ kafka_rest:
 schema_registry:
   enabled: true
   url: "http://localhost:8081"
-helm_config:
+helm:
   api_version: "2.1.1"
 pipeline_base_dir: tests/pipeline
 strimzi_topic:

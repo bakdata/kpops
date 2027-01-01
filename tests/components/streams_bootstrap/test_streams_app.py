@@ -147,7 +147,7 @@ class TestStreamsApp:
             == "${pipeline.name}-test-streams-app-with-lo-c98c5-clean"
         )
 
-    def test_cleaner_inherits_repo_auth_flags(self, streams_app: StreamsApp) -> None:
+    def test_cleaner_inherits_repo_auth(self, streams_app: StreamsApp) -> None:
         repo_auth = RepoAuthFlags(
             username="user",
             password="secret",
@@ -157,7 +157,7 @@ class TestStreamsApp:
         streams_app.repo_config = HelmRepoConfig(
             repository_name="private-repo",
             url="https://charts.example.com",
-            repo_auth_flags=repo_auth,
+            repo_auth=repo_auth,
         )
         flags = streams_app._cleaner.deploy_flags
         assert flags.chart_flags.repo_auth == repo_auth

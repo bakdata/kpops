@@ -41,7 +41,7 @@ def cache_key(
     _: Helm,
     repository_name: str,
     repository_url: str,
-    repo_auth_flags: RepoAuthFlags | None = None,
+    repo_auth: RepoAuthFlags | None = None,
 ) -> Hashable:
     return repository_name, repository_url
 
@@ -70,10 +70,10 @@ class Helm:
         self,
         repository_name: str,
         repository_url: str,
-        repo_auth_flags: RepoAuthFlags | None = None,
+        repo_auth: RepoAuthFlags | None = None,
     ) -> None:
-        if repo_auth_flags is None:
-            repo_auth_flags = RepoAuthFlags()
+        if repo_auth is None:
+            repo_auth = RepoAuthFlags()
         command = [
             "helm",
             "repo",
@@ -81,7 +81,7 @@ class Helm:
             repository_name,
             repository_url,
         ]
-        command.extend(repo_auth_flags.to_command(self.version))
+        command.extend(repo_auth.to_command(self.version))
 
         with bound_service_context(
             repository_name=repository_name, repository_url=repository_url

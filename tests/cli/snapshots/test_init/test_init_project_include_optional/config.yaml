@@ -4,15 +4,10 @@
 kafka_brokers: null
 
 # Non-required fields
-create_namespace: false
-helm_config:
+helm:
   api_version: null
   context: null
   debug: false
-  force_conflicts: false
-  force_replace: false
-  server_side: auto
-  timeout: null
 kafka_connect:
   timeout: 30
   url: http://localhost:8083/

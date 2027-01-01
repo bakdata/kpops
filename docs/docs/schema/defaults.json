@@ -68,19 +68,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "from": {
                     "anyOf": [
                         {
@@ -93,6 +80,17 @@
                     "default": null,
                     "description": "Topic(s) and/or components from which the component will read input",
                     "title": "From"
+                },
+                "helm_config": {
+                    "$ref": "#/$defs/HelmReleaseConfig",
+                    "default": {
+                        "create_namespace": false,
+                        "force_conflicts": false,
+                        "force_replace": false,
+                        "server_side": "auto",
+                        "timeout": "5m0s"
+                    },
+                    "description": "Helm options for deploying the release"
                 },
                 "name": {
                     "description": "Component name",
@@ -120,7 +118,7 @@
                         }
                     ],
                     "default": {
-                        "repo_auth_flags": {
+                        "repo_auth": {
                             "ca_file": null,
                             "cert_file": null,
                             "insecure_skip_tls_verify": false,
@@ -131,31 +129,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
-                },
-                "timeout": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Timeout for Helm operations to finish",
-                    "title": "Timeout"
                 },
                 "type": {
                     "const": "consumer-app",
@@ -773,19 +746,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "from": {
                     "anyOf": [
                         {
@@ -798,6 +758,17 @@
                     "default": null,
                     "description": "Topic(s) and/or components from which the component will read input",
                     "title": "From"
+                },
+                "helm_config": {
+                    "$ref": "#/$defs/HelmReleaseConfig",
+                    "default": {
+                        "create_namespace": false,
+                        "force_conflicts": false,
+                        "force_replace": false,
+                        "server_side": "auto",
+                        "timeout": "5m0s"
+                    },
+                    "description": "Helm options for deploying the release"
                 },
                 "name": {
                     "description": "Component name",
@@ -825,7 +796,7 @@
                         }
                     ],
                     "default": {
-                        "repo_auth_flags": {
+                        "repo_auth": {
                             "ca_file": null,
                             "cert_file": null,
                             "insecure_skip_tls_verify": false,
@@ -836,31 +807,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
-                },
-                "timeout": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Timeout for Helm operations to finish",
-                    "title": "Timeout"
                 },
                 "to": {
                     "anyOf": [
@@ -1585,18 +1531,16 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
-                    "title": "Force Conflicts"
+                "helm_config": {
+                    "$ref": "#/$defs/HelmReleaseConfig",
+                    "default": {
+                        "create_namespace": false,
+                        "force_conflicts": false,
+                        "force_replace": false,
+                        "server_side": "auto",
+                        "timeout": "5m0s"
+                    },
+                    "description": "Helm options for deploying the release"
                 },
                 "name": {
                     "description": "Component name",
@@ -1625,31 +1569,6 @@
                     ],
                     "default": null,
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
-                },
-                "timeout": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Timeout for Helm operations to finish",
-                    "title": "Timeout"
                 },
                 "type": {
                     "const": "helm-app",
@@ -1757,10 +1676,49 @@
             "title": "HelmDiffConfig",
             "type": "object"
         },
+        "HelmReleaseConfig": {
+            "additionalProperties": false,
+            "description": "Helm options for deploying the release of a component.",
+            "properties": {
+                "create_namespace": {
+                    "default": false,
+                    "description": "Helm flag --create-namespace. Create the release namespace if not present",
+                    "title": "Helm flag --create-namespace",
+                    "type": "boolean"
+                },
+                "force_conflicts": {
+                    "default": false,
+                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server-side apply overwrites fields managed by other tools",
+                    "title": "Helm flag --force-conflicts",
+                    "type": "boolean"
+                },
+                "force_replace": {
+                    "default": false,
+                    "description": "Helm flag --force-replace. Forces resource updates by replacement",
+                    "title": "Helm flag --force-replace",
+                    "type": "boolean"
+                },
+                "server_side": {
+                    "$ref": "#/$defs/ServerSideApply",
+                    "default": "auto",
+                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases",
+                    "title": "Helm flag --server-side"
+                },
+                "timeout": {
+                    "default": "5m0s",
+                    "description": "Helm flag --timeout. Duration to wait for any individual Kubernetes operation",
+                    "title": "Helm flag --timeout",
+                    "type": "string"
+                }
+            },
+            "title": "HelmReleaseConfig",
+            "type": "object"
+        },
         "HelmRepoConfig": {
+            "additionalProperties": false,
             "description": "Helm repository configuration.",
             "properties": {
-                "repo_auth_flags": {
+                "repo_auth": {
                     "$ref": "#/$defs/RepoAuthFlags",
                     "default": {
                         "ca_file": null,
@@ -2112,7 +2070,7 @@
         },
         "KafkaConnector": {
             "additionalProperties": true,
-            "description": "Base class for all Kafka connectors.\nShould only be used to set defaults",
+            "description": "Base class for all Kafka connectors.",
             "properties": {
                 "config": {
                     "$ref": "#/$defs/KafkaConnectorConfig",
@@ -4373,18 +4331,16 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
-                    "title": "Force Conflicts"
+                "helm_config": {
+                    "$ref": "#/$defs/HelmReleaseConfig",
+                    "default": {
+                        "create_namespace": false,
+                        "force_conflicts": false,
+                        "force_replace": false,
+                        "server_side": "auto",
+                        "timeout": "5m0s"
+                    },
+                    "description": "Helm options for deploying the release"
                 },
                 "name": {
                     "description": "Component name",
@@ -4412,7 +4368,7 @@
                         }
                     ],
                     "default": {
-                        "repo_auth_flags": {
+                        "repo_auth": {
                             "ca_file": null,
                             "cert_file": null,
                             "insecure_skip_tls_verify": false,
@@ -4423,31 +4379,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
-                },
-                "timeout": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Timeout for Helm operations to finish",
-                    "title": "Timeout"
                 },
                 "to": {
                     "anyOf": [
@@ -5128,6 +5059,7 @@
             "type": "string"
         },
         "RepoAuthFlags": {
+            "additionalProperties": false,
             "description": "Authorisation-related flags for `helm repo`.",
             "properties": {
                 "ca_file": {
@@ -5368,19 +5300,6 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
-                    "title": "Force Conflicts"
-                },
                 "from": {
                     "anyOf": [
                         {
@@ -5393,6 +5312,17 @@
                     "default": null,
                     "description": "Topic(s) and/or components from which the component will read input",
                     "title": "From"
+                },
+                "helm_config": {
+                    "$ref": "#/$defs/HelmReleaseConfig",
+                    "default": {
+                        "create_namespace": false,
+                        "force_conflicts": false,
+                        "force_replace": false,
+                        "server_side": "auto",
+                        "timeout": "5m0s"
+                    },
+                    "description": "Helm options for deploying the release"
                 },
                 "name": {
                     "description": "Component name",
@@ -5420,7 +5350,7 @@
                         }
                     ],
                     "default": {
-                        "repo_auth_flags": {
+                        "repo_auth": {
                             "ca_file": null,
                             "cert_file": null,
                             "insecure_skip_tls_verify": false,
@@ -5431,31 +5361,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
-                },
-                "timeout": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Timeout for Helm operations to finish",
-                    "title": "Timeout"
                 },
                 "to": {
                     "anyOf": [
@@ -6126,18 +6031,16 @@
                     "title": "Enabled",
                     "type": "boolean"
                 },
-                "force_conflicts": {
-                    "anyOf": [
-                        {
-                            "type": "boolean"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later), overrides the global Helm config",
-                    "title": "Force Conflicts"
+                "helm_config": {
+                    "$ref": "#/$defs/HelmReleaseConfig",
+                    "default": {
+                        "create_namespace": false,
+                        "force_conflicts": false,
+                        "force_replace": false,
+                        "server_side": "auto",
+                        "timeout": "5m0s"
+                    },
+                    "description": "Helm options for deploying the release"
                 },
                 "name": {
                     "description": "Component name",
@@ -6165,7 +6068,7 @@
                         }
                     ],
                     "default": {
-                        "repo_auth_flags": {
+                        "repo_auth": {
                             "ca_file": null,
                             "cert_file": null,
                             "insecure_skip_tls_verify": false,
@@ -6176,31 +6079,6 @@
                         "url": "https://bakdata.github.io/streams-bootstrap/"
                     },
                     "description": "Configuration of the Helm chart repo to be used for deploying the component"
-                },
-                "server_side": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/ServerSideApply"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later), overrides the global Helm config"
-                },
-                "timeout": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Timeout for Helm operations to finish",
-                    "title": "Timeout"
                 },
                 "values": {
                     "$ref": "#/$defs/StreamsBootstrapValues",
@@ -6851,7 +6729,7 @@
                         }
                     ],
                     "default": null,
-                    "description": "Custom identifier belonging to one or multiple topics, provide only if `type` is `extra`",
+                    "description": "Custom identifier belonging to one or multiple topics, provide only if `type` is undefined",
                     "title": "Label"
                 },
                 "partitions_count": {

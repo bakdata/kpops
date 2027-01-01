@@ -1,6 +1,7 @@
 {
     "$defs": {
         "HelmConfig": {
+            "additionalProperties": false,
             "description": "Global Helm configuration.",
             "properties": {
                 "api_version": {
@@ -37,37 +38,6 @@
                     "description": "Run Helm in Debug mode",
                     "title": "Debug",
                     "type": "boolean"
-                },
-                "force_conflicts": {
-                    "default": false,
-                    "description": "Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server-side apply overwrites fields managed by other tools",
-                    "title": "Helm flag --force-conflicts",
-                    "type": "boolean"
-                },
-                "force_replace": {
-                    "default": false,
-                    "description": "Helm flag --force-replace. Forces resource updates by replacement",
-                    "title": "Force Upgrade",
-                    "type": "boolean"
-                },
-                "server_side": {
-                    "$ref": "#/$defs/ServerSideApply",
-                    "default": "auto",
-                    "description": "Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases",
-                    "title": "Helm flag --server-side"
-                },
-                "timeout": {
-                    "anyOf": [
-                        {
-                            "type": "string"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "default": null,
-                    "description": "Helm flag --timeout. Duration to wait for any individual Kubernetes operation",
-                    "title": "Helm flag --timeout"
                 }
             },
             "title": "HelmConfig",
@@ -166,17 +136,6 @@
             "title": "SchemaRegistryConfig",
             "type": "object"
         },
-        "ServerSideApply": {
-            "anyOf": [
-                {
-                    "type": "boolean"
-                },
-                {
-                    "const": "auto",
-                    "type": "string"
-                }
-            ]
-        },
         "StrimziTopicConfig": {
             "additionalProperties": false,
             "description": "Configuration for Strimzi Kafka Topics.",
@@ -233,24 +192,13 @@
     "additionalProperties": false,
     "description": "Global configuration for KPOps project.",
     "properties": {
-        "create_namespace": {
-            "default": false,
-            "description": "Flag for `helm upgrade --install`. Create the release namespace if not present.",
-            "title": "Create Namespace",
-            "type": "boolean"
-        },
-        "helm_config": {
+        "helm": {
             "$ref": "#/$defs/HelmConfig",
             "default": {
                 "api_version": null,
                 "context": null,
-                "debug": false,
-                "force_conflicts": false,
-                "force_replace": false,
-                "server_side": "auto",
-                "timeout": null
-            },
-            "description": "Global flags for Helm."
+                "debug": false
+            }
         },
         "kafka_brokers": {
             "description": "The comma separated Kafka brokers address.",

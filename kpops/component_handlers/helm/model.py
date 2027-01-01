@@ -56,6 +56,8 @@ class RepoAuthFlags(DescConfigModel):
     cert_file: Path | None = None
     insecure_skip_tls_verify: bool = False
 
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
+
     def to_command(self, helm_version: Version) -> list[str]:
         command: list[str] = []
         if self.username:
@@ -76,13 +78,17 @@ class HelmRepoConfig(DescConfigModel):
 
     :param repository_name: Name of the Helm repository
     :param url: URL to the Helm repository
-    :param repo_auth_flags: Authorisation-related flags
+    :param repo_auth: Authorisation-related flags
     """
 
     repository_name: str
     url: str
-    repo_auth_flags: RepoAuthFlags = RepoAuthFlags()
+    repo_auth: RepoAuthFlags = RepoAuthFlags()
 
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
+
+
+DEFAULT_HELM_TIMEOUT = "5m0s"
 
 type ServerSideApply = bool | Literal["auto"]
 
@@ -110,21 +116,34 @@ class HelmConfig(DescConfigModel):
     :param context: Name of kubeconfig context (`--kube-context`)
     :param debug: Run Helm in Debug mode
     :param api_version: Kubernetes API version used for `Capabilities.APIVersions`
+    """
+
+    context: str | None = Field(default=None, examples=["dev-storage"])
+    debug: bool = False
+    api_version: str | None = Field(default=None, title="API version")
+
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
+
+
+class HelmReleaseConfig(DescConfigModel):
+    """Helm options for deploying the release of a component.
+
+    :param create_namespace: Helm flag --create-namespace. Create the release namespace if not present
     :param timeout: Helm flag --timeout. Duration to wait for any individual Kubernetes operation
     :param force_replace: Helm flag --force-replace. Forces resource updates by replacement
     :param server_side: Helm flag --server-side (requires Helm 4.0.5 or later). Apply changes on the server instead of the client. `auto` keeps the method of the previous release and uses server-side apply for new releases
     :param force_conflicts: Helm flag --force-conflicts (requires Helm 4.0.5 or later). Server-side apply overwrites fields managed by other tools
     """
 
-    context: str | None = Field(default=None, examples=["dev-storage"])
-    debug: bool = False
-    api_version: str | None = Field(default=None, title="API version")
-    timeout: str | None = Field(default=None, title="Helm flag --timeout")
-    force_replace: bool = Field(default=False, title="Force Upgrade")
+    create_namespace: bool = Field(default=False, title="Helm flag --create-namespace")
+    timeout: str = Field(default=DEFAULT_HELM_TIMEOUT, title="Helm flag --timeout")
+    force_replace: bool = Field(default=False, title="Helm flag --force-replace")
     server_side: ServerSideApply = Field(
         default="auto", title="Helm flag --server-side"
     )
     force_conflicts: bool = Field(default=False, title="Helm flag --force-conflicts")
+
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
 
     @model_validator(mode="after")
     def validate_force_conflicts(self) -> Self:
@@ -134,9 +153,6 @@ class HelmConfig(DescConfigModel):
             force_replace=self.force_replace,
         )
         return self
-
-
-DEFAULT_HELM_TIMEOUT = "5m0s"
 
 
 class HelmChartFlags(BaseModel):
@@ -174,7 +190,7 @@ class HelmUpgradeInstallFlags(BaseModel):
 
     chart_flags: HelmChartFlags = HelmChartFlags()
     create_namespace: bool = False
-    force: bool = False
+    force_replace: bool = False
     timeout: str | None = DEFAULT_HELM_TIMEOUT
     wait: bool = True
     wait_for_jobs: bool = False
@@ -189,7 +205,7 @@ class HelmUpgradeInstallFlags(BaseModel):
         command = self.chart_flags.to_command(helm_version)
         if self.create_namespace:
             command.append("--create-namespace")
-        if self.force:
+        if self.force_replace:
             if helm_version.major >= 4:
                 command.append("--force-replace")
             else:

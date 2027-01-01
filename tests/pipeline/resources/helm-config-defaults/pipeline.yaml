@@ -1,0 +1,12 @@
+- type: producer-app
+  name: default-app
+  namespace: example-namespace
+  values:
+    image: example-image
+- type: producer-app
+  name: slow-app
+  namespace: example-namespace
+  values:
+    image: example-image
+  helm_config:
+    timeout: 30m

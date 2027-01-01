@@ -18,6 +18,7 @@ from kpops.component_handlers.helm.helm import Helm
 from kpops.component_handlers.helm.model import (
     HelmChartFlags,
     HelmConfig,
+    HelmReleaseConfig,
     HelmTemplate,
     HelmTemplateFlags,
     HelmUpgradeInstallFlags,
@@ -339,7 +340,7 @@ class TestHelm:
                     version="2.4.2",
                 ),
                 create_namespace=True,
-                force=True,
+                force_replace=True,
                 timeout="120s",
                 wait_for_jobs=True,
             ),
@@ -395,7 +396,7 @@ class TestHelm:
             namespace="test-namespace",
             dry_run=False,
             values={"commandLine": "test"},
-            flags=HelmUpgradeInstallFlags(force=True),
+            flags=HelmUpgradeInstallFlags(force_replace=True),
         )
         run_command_async.assert_called_once_with(
             [
@@ -492,7 +493,7 @@ class TestHelm:
         self, force_replace: bool, server_side: ServerSideApply
     ) -> None:
         with pytest.raises(ValueError, match="--force-conflicts"):
-            HelmConfig(
+            HelmReleaseConfig(
                 force_conflicts=True,
                 force_replace=force_replace,
                 server_side=server_side,
