@@ -191,7 +191,7 @@ class TestKafkaSinkConnector(TestKafkaConnector):
         dry_run_handler_mock: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
         mock_reset_connector = mocker.patch.object(
             get_handlers().connector_handler, "reset_connector"
         )
@@ -208,7 +208,7 @@ class TestKafkaSinkConnector(TestKafkaConnector):
         dry_run_handler_mock: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
         mock_delete_topic = mocker.patch.object(
             get_handlers().topic_handler, "delete_topic"
         )
@@ -240,7 +240,7 @@ class TestKafkaSinkConnector(TestKafkaConnector):
         dry_run_handler_mock: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
         mock_delete_topic = mocker.patch.object(
             get_handlers().topic_handler, "delete_topic"
         )
@@ -294,7 +294,7 @@ class TestKafkaSinkConnector(TestKafkaConnector):
             config=connector_config,
         )
 
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
 
         mock_delete_topic = mocker.patch.object(
             get_handlers().topic_handler, "delete_topic"

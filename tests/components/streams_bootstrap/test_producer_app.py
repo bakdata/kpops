@@ -55,7 +55,6 @@ class TestProducerApp:
                     "image": "ProducerApp",
                     "kafka": {"bootstrapServers": "fake-broker:9092"},
                 },
-                "clean_schemas": True,
                 "to": {
                     "topics": {
                         "producer-app-output-topic": TopicConfig(
@@ -80,7 +79,6 @@ class TestProducerApp:
                     "kafka": {"bootstrapServers": "fake-broker:9092"},
                     "schedule": "0 12 * * *",
                 },
-                "clean_schemas": True,
                 "to": {
                     "topics": {
                         "producer-app-output-topic": TopicConfig(

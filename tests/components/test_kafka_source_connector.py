@@ -17,11 +17,6 @@ from kpops.components.base_components.kafka_connector import (
     KafkaSourceConnector,
 )
 from kpops.components.base_components.models import TopicName
-from kpops.components.base_components.models.from_section import (
-    FromSection,
-    FromTopic,
-    InputTopicTypes,
-)
 from kpops.components.base_components.models.to_section import (
     ToSection,
 )
@@ -139,30 +134,31 @@ class TestKafkaSourceConnector(TestKafkaConnector):
                 KafkaSourceConnector(name=CONNECTOR_NAME, config=config)
 
     def test_substitute_in_typed_config_fields(
-        self, connector_config: KafkaConnectorConfig
+        self, connector_config: KafkaConnectorConfig, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        monkeypatch.setenv("MAX_TASKS", "3")
+        monkeypatch.setenv("BOUNDARY", "interval")
         connector = KafkaSourceConnector(
             name=CONNECTOR_NAME,
             config={
                 **connector_config.model_dump(),
-                "tasks.max": "${component.max_tasks}",
+                "tasks.max": "${MAX_TASKS}",
                 "errors.log.enable": "${config.retain_clean_jobs}",
-                "transaction.boundary": "${component.boundary}",
+                "transaction.boundary": "${BOUNDARY}",
             },
-            **{"max_tasks": 3, "boundary": "interval"},
         )
         assert connector.config.tasks_max == 3
         assert connector.config.errors_log_enable is False
         assert connector.config.transaction_boundary == "interval"
 
+        monkeypatch.setenv("BOUNDARY", "invalid")
         with pytest.raises(ValidationError):
             KafkaSourceConnector(
                 name=CONNECTOR_NAME,
                 config={
                     **connector_config.model_dump(),
-                    "transaction.boundary": "${component.boundary}",
+                    "transaction.boundary": "${BOUNDARY}",
                 },
-                **{"boundary": "invalid"},
             )
 
     def test_config_provider_reference_in_typed_config_fields(
@@ -193,8 +189,9 @@ class TestKafkaSourceConnector(TestKafkaConnector):
             )
 
     def test_substitute_in_typed_topic_configs(
-        self, connector_config: KafkaConnectorConfig
+        self, connector_config: KafkaConnectorConfig, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        monkeypatch.setenv("RETENTION", "1000")
         connector = KafkaSourceConnector(
             name=CONNECTOR_NAME,
             config=connector_config,
@@ -203,35 +200,17 @@ class TestKafkaSourceConnector(TestKafkaConnector):
                     "output-topic": {
                         "type": "output",
                         "configs": {
-                            "retention.ms": "${component.retention}",
+                            "retention.ms": "${RETENTION}",
                             "preallocate": "${config.retain_clean_jobs}",
                         },
                     }
                 }
             },
-            **{"retention": 1000},
         )
         assert connector.to
         configs = connector.to.topics[TopicName("output-topic")].configs
         assert configs.retention_ms == 1000
         assert configs.preallocate is False
-
-    def test_from_section_raises_exception(
-        self,
-        connector_config: KafkaConnectorConfig,
-    ) -> None:
-        with pytest.raises(ValidationError, match="does not support"):
-            KafkaSourceConnector(
-                name=CONNECTOR_NAME,
-                config=connector_config,
-                from_=FromSection(
-                    topics={
-                        TopicName("connector-topic"): FromTopic(
-                            type=InputTopicTypes.INPUT
-                        ),
-                    }
-                ),
-            )
 
     async def test_deploy_order(
         self,
@@ -305,7 +284,7 @@ class TestKafkaSourceConnector(TestKafkaConnector):
         dry_run_handler_mock: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
         mock_reset_connector = mocker.patch.object(
             get_handlers().connector_handler, "reset_connector"
         )
@@ -322,7 +301,7 @@ class TestKafkaSourceConnector(TestKafkaConnector):
         dry_run_handler_mock: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
         mock_delete_topic = mocker.patch.object(
             get_handlers().topic_handler, "delete_topic"
         )
@@ -353,7 +332,7 @@ class TestKafkaSourceConnector(TestKafkaConnector):
         dry_run_handler_mock: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
         mock_delete_topic = mocker.patch.object(
             get_handlers().topic_handler, "delete_topic"
         )
@@ -392,7 +371,7 @@ class TestKafkaSourceConnector(TestKafkaConnector):
         )
         assert connector.to is None
 
-        mock_destroy = mocker.patch.object(connector, "destroy")
+        mock_destroy = mocker.patch.object(type(connector), "destroy")
         mock_delete_topic = mocker.patch.object(
             get_handlers().topic_handler, "delete_topic"
         )
@@ -431,20 +410,21 @@ class TestKafkaSourceConnector(TestKafkaConnector):
         dry_run_handler_mock.print_helm_diff.assert_not_called()
 
     def test_placeholder_in_nested_model(
-        self, connector_config: KafkaConnectorConfig
+        self, connector_config: KafkaConnectorConfig, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         topic_config = TopicConfig.model_validate(
-            {"type": "output", "partitions_count": "${component.partitions}"}
+            {"type": "output", "partitions_count": "${PARTITIONS}"}
         )
+        monkeypatch.setenv("PARTITIONS", "3")
         connector = KafkaSourceConnector(
             name=CONNECTOR_NAME,
             config=connector_config,
             to=ToSection(topics={TopicName("output-topic"): topic_config}),
-            **{"partitions": 3},
         )
         assert connector.to
         assert connector.to.topics[TopicName("output-topic")].partitions_count == 3
 
+        monkeypatch.delenv("PARTITIONS")
         with pytest.raises(ValidationError):
             KafkaSourceConnector(
                 name=CONNECTOR_NAME,

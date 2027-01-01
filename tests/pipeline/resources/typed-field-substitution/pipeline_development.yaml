@@ -4,4 +4,4 @@
     topics:
       output:
         type: output
-        replication_factor: ${component.replicas}
+        replication_factor: ${REPLICAS}

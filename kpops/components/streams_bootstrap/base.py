@@ -116,6 +116,7 @@ class StreamsBootstrapCleaner[V: StreamsBootstrapValues[Any] = StreamsBootstrapV
         parent_kwargs = parent.model_dump(
             by_alias=True,
             exclude_none=True,
+            include=set(cls.model_fields),
             exclude={"_cleaner", "diff_config", "from_", "to"},
         )
         cleaner = cls(**parent_kwargs)

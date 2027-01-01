@@ -1,6 +1,5 @@
 - type: streams-app
   name: app
-  my_extra_b: b
   from:
     topics:
       input-b:

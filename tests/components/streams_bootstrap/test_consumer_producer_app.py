@@ -544,11 +544,11 @@ class TestConsumerProducerApp:
         mock_list_pvcs: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mocker.patch.object(stateful_consumer_producer_app, "destroy")
+        mocker.patch.object(type(stateful_consumer_producer_app), "destroy")
 
         cleaner = stateful_consumer_producer_app._cleaner
-        mocker.patch.object(cleaner, "destroy")
-        mocker.patch.object(cleaner, "deploy")
+        mocker.patch.object(type(cleaner), "destroy")
+        mocker.patch.object(type(cleaner), "deploy")
 
         with capture_logs() as cap_logs:
             await stateful_consumer_producer_app.clean(dry_run=True)
@@ -569,11 +569,11 @@ class TestConsumerProducerApp:
         mock_list_pvcs: MagicMock,
         mocker: MockerFixture,
     ) -> None:
-        mocker.patch.object(consumer_producer_app, "destroy")
+        mocker.patch.object(type(consumer_producer_app), "destroy")
 
         cleaner = consumer_producer_app._cleaner
-        mocker.patch.object(cleaner, "destroy")
-        mocker.patch.object(cleaner, "deploy")
+        mocker.patch.object(type(cleaner), "destroy")
+        mocker.patch.object(type(cleaner), "deploy")
 
         await consumer_producer_app.clean(dry_run=True)
 

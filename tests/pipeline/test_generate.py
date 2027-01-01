@@ -241,8 +241,13 @@ class TestGenerate:
         ],
     )
     def test_substitute_in_typed_topic_fields(
-        self, environment: str | None, replication_factor: int | None
+        self,
+        environment: str | None,
+        replication_factor: int | None,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
+        monkeypatch.setenv("PARTITIONS", "3")
+        monkeypatch.setenv("REPLICAS", "2")
         pipeline = kpops.generate(
             RESOURCE_PATH / "typed-field-substitution" / PIPELINE_YAML,
             environment=environment,

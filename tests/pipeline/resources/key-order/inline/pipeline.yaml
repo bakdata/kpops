@@ -2,8 +2,6 @@
   name: app
   prefix: ""
   namespace: example-namespace
-  my_extra_b: b
-  my_extra_a: a
   from:
     topics:
       input-b:

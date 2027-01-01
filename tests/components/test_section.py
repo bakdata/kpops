@@ -63,8 +63,6 @@ def test_generate_key_order() -> None:
         values=CustomValues(),
         my_name="my-name",
         my_flag=True,
-        extra_b="b",
-        extra_a="a",
     )
     assert list(component.generate()) == [
         "type",
@@ -76,8 +74,6 @@ def test_generate_key_order() -> None:
         "myTarget",
         "my_flag",
         "values",
-        "extra_a",
-        "extra_b",
         "my_derived",
         "myAliasedDerived",
     ]
