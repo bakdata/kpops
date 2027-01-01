@@ -484,7 +484,7 @@ class TestStreamsApp:
                         "errorTopic": "streams-app-error-topic",
                     },
                 },
-                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.6.1")),
+                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="7.7.0")),
             ),
         ]
 
@@ -543,7 +543,7 @@ class TestStreamsApp:
                     },
                 },
                 HelmUpgradeInstallFlags(
-                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                    chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
                 ),
             ),
             mocker.call.helm_uninstall(
@@ -597,7 +597,7 @@ class TestStreamsApp:
                     },
                 },
                 HelmUpgradeInstallFlags(
-                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                    chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
                 ),
             ),
             mocker.call.helm_uninstall(
@@ -688,7 +688,7 @@ class TestStreamsApp:
                 },
             },
             HelmUpgradeInstallFlags(
-                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
             ),
         )
 
@@ -771,7 +771,7 @@ class TestStreamsApp:
                 },
             },
             HelmUpgradeInstallFlags(
-                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
             ),
         )
 
@@ -873,7 +873,7 @@ class TestStreamsApp:
                 "persistence": {"enabled": True, "size": "5Gi", "storageClass": "foo"},
                 "statefulSet": True,
             },
-            "version": "3.6.1",
+            "version": "7.7.0",
         }
 
     def test_generate_with_autoscaling_triggers(self, streams_app: StreamsApp) -> None:
@@ -1074,7 +1074,7 @@ class TestStreamsApp:
                     },
                 },
                 HelmUpgradeInstallFlags(
-                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                    chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
                 ),
             ),
             mocker.call.helm_uninstall(
@@ -1198,6 +1198,6 @@ class TestStreamsApp:
                 },
             },
             HelmUpgradeInstallFlags(
-                chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
             ),
         )

@@ -309,7 +309,7 @@ class TestConsumerProducerApp:
                         "errorTopic": "consumer-producer-app-error-topic",
                     },
                 },
-                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="3.6.1")),
+                HelmUpgradeInstallFlags(chart_flags=HelmChartFlags(version="7.7.0")),
             ),
         ]
 
@@ -371,7 +371,7 @@ class TestConsumerProducerApp:
                     },
                 },
                 HelmUpgradeInstallFlags(
-                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                    chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
                 ),
             ),
             mocker.call.helm_uninstall(
@@ -426,7 +426,7 @@ class TestConsumerProducerApp:
                     },
                 },
                 HelmUpgradeInstallFlags(
-                    chart_flags=HelmChartFlags(version="3.6.1"), wait_for_jobs=True
+                    chart_flags=HelmChartFlags(version="7.7.0"), wait_for_jobs=True
                 ),
             ),
             mocker.call.helm_uninstall(
@@ -518,7 +518,7 @@ class TestConsumerProducerApp:
                 "persistence": {"enabled": True, "size": "5Gi", "storageClass": "foo"},
                 "statefulSet": True,
             },
-            "version": "3.6.1",
+            "version": "7.7.0",
         }
 
     @pytest.fixture()
