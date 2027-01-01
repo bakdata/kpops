@@ -4,6 +4,7 @@ from typing import Annotated, Any, ClassVar
 
 import pydantic
 from pydantic import AliasChoices, ConfigDict, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from kpops.components.base_components.helm_app import HelmAppValues
 from kpops.components.common.kubernetes_model import (
@@ -74,6 +75,17 @@ def serialize_labeled_output_topics(
     return {label: topic.name for label, topic in labeled_output_topics.items()}
 
 
+KAFKA_TOPIC_FIELDS = (
+    "input_topics",
+    "labeled_input_topics",
+    "input_pattern",
+    "labeled_input_patterns",
+    "output_topic",
+    "labeled_output_topics",
+    "error_topic",
+)
+
+
 class KafkaConfig(SerializeAsOptionalModel, CamelCaseConfigModel, DescConfigModel):
     """Kafka Streams config.
 
@@ -91,13 +103,15 @@ class KafkaConfig(SerializeAsOptionalModel, CamelCaseConfigModel, DescConfigMode
         ),  # TODO: same for other camelcase fields, avoids duplicates during enrichment
         title="Schema Registry URL",
     )
-    labeled_output_topics: SerializeAsOptional[
-        Annotated[
-            dict[str, KafkaTopicStr],
-            pydantic.PlainSerializer(serialize_labeled_output_topics),
+    labeled_output_topics: SkipJsonSchema[
+        SerializeAsOptional[
+            Annotated[
+                dict[str, KafkaTopicStr],
+                pydantic.PlainSerializer(serialize_labeled_output_topics),
+            ]
         ]
     ] = {}
-    output_topic: KafkaTopicStr | None = None
+    output_topic: SkipJsonSchema[KafkaTopicStr | None] = None
 
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="allow")
 

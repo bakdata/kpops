@@ -4,6 +4,7 @@ from typing import Annotated, Any, ClassVar
 
 import pydantic
 from pydantic import ConfigDict, Field
+from pydantic.json_schema import SkipJsonSchema
 
 from kpops.components.common.topic import KafkaTopic, KafkaTopicStr
 from kpops.components.streams_bootstrap.common.model import (
@@ -37,21 +38,25 @@ class StreamsConfig(KafkaConfig):
     """
 
     application_id: str | None = Field(default=None, title="Unique application ID")
-    input_topics: SerializeAsOptional[
-        Annotated[
-            list[KafkaTopicStr],
-            pydantic.PlainSerializer(serialize_topics),
+    input_topics: SkipJsonSchema[
+        SerializeAsOptional[
+            Annotated[
+                list[KafkaTopicStr],
+                pydantic.PlainSerializer(serialize_topics),
+            ]
         ]
     ] = []
-    input_pattern: str | None = None
-    labeled_input_topics: SerializeAsOptional[
-        Annotated[
-            dict[str, list[KafkaTopicStr]],
-            pydantic.PlainSerializer(serialize_labeled_input_topics),
+    input_pattern: SkipJsonSchema[str | None] = None
+    labeled_input_topics: SkipJsonSchema[
+        SerializeAsOptional[
+            Annotated[
+                dict[str, list[KafkaTopicStr]],
+                pydantic.PlainSerializer(serialize_labeled_input_topics),
+            ]
         ]
     ] = {}
-    labeled_input_patterns: SerializeAsOptional[dict[str, str]] = {}
-    error_topic: KafkaTopicStr | None = None
+    labeled_input_patterns: SkipJsonSchema[SerializeAsOptional[dict[str, str]]] = {}
+    error_topic: SkipJsonSchema[KafkaTopicStr | None] = None
     config: SerializeAsOptional[dict[str, Any]] = {}
     delete_output: bool | None = None
 

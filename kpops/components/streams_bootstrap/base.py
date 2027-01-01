@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from abc import ABC
-from typing import Any, Self, override
+from typing import Any, LiteralString, Self, override
 
 import pydantic
 import structlog
@@ -12,11 +12,15 @@ from kpops.component_handlers.helm.model import HelmRepoConfig
 from kpops.components.base_components import KafkaApp, ProducesTopics
 from kpops.components.base_components.cleaner import Cleaner
 from kpops.components.base_components.helm_app import HelmApp
-from kpops.components.streams_bootstrap.model import StreamsBootstrapValues
+from kpops.components.base_components.kafka_app import DERIVED_FROM_TOPIC_SECTIONS
+from kpops.components.streams_bootstrap.model import (
+    KAFKA_TOPIC_FIELDS,
+    StreamsBootstrapValues,
+)
 from kpops.config import get_config
 from kpops.manifests.kubernetes import KubernetesManifest
 from kpops.manifests.strimzi.kafka_topic import StrimziKafkaTopic
-from kpops.utils.pydantic import SkipGenerate
+from kpops.utils.pydantic import SkipGenerate, to_camel
 
 STREAMS_BOOTSTRAP_HELM_REPO = HelmRepoConfig(
     repository_name="bakdata-streams-bootstrap",
@@ -44,6 +48,18 @@ class StreamsBootstrap[V: StreamsBootstrapValues[Any] = StreamsBootstrapValues](
     values: V
     repo_config: SkipGenerate[HelmRepoConfig | None] = STREAMS_BOOTSTRAP_HELM_REPO
     version: str | SkipJsonSchema[None] = STREAMS_BOOTSTRAP_VERSION
+
+    @classmethod
+    @override
+    def derived_keys(cls) -> dict[tuple[str, ...], LiteralString]:
+        return {
+            **super().derived_keys(),
+            **{
+                ("values", "kafka", key): DERIVED_FROM_TOPIC_SECTIONS
+                for field in KAFKA_TOPIC_FIELDS
+                for key in (field, to_camel(field))
+            },
+        }
 
     @property
     @override

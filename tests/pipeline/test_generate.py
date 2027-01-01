@@ -1,10 +1,12 @@
 import asyncio
+import copy
 import re
 from pathlib import Path
 from typing import Any
 from unittest import mock
 from unittest.mock import AsyncMock
 
+import pydantic
 import pytest
 import yaml
 from pytest_snapshot.plugin import Snapshot
@@ -103,6 +105,30 @@ class TestGenerate:
         assert ENV["pipeline.name_2"] == "pipeline-1"
         kpops.generate(RESOURCE_PATH / "first-pipeline" / PIPELINE_YAML)
         assert "pipeline.name_2" not in ENV
+
+    @pytest.mark.parametrize(
+        "pipeline", ["pipeline-with-envs", "pipeline-with-env-defaults"]
+    )
+    def test_generate_does_not_modify_loaded_yaml(
+        self, pipeline: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        loaded: list[tuple[Any, Any]] = []
+        safe_load = yaml.safe_load
+
+        def record(stream: str) -> Any:
+            content = safe_load(stream)
+            loaded.append((content, copy.deepcopy(content)))
+            return content
+
+        monkeypatch.setattr(yaml, "safe_load", record)
+        path = RESOURCE_PATH / pipeline / PIPELINE_YAML
+
+        first = kpops.generate(path, environment="development").generate()
+        second = kpops.generate(path, environment="development").generate()
+
+        assert first == second
+        assert loaded
+        assert all(content == original for content, original in loaded)
 
     def test_pipeline_name_matches_pipeline_name_env_var(self) -> None:
         pipeline = kpops.generate(RESOURCE_PATH / "first-pipeline" / PIPELINE_YAML)
@@ -288,6 +314,71 @@ class TestGenerate:
             "pipeline": "resources-typed-field-substitution-unresolved",
             "component_name": "app",
         }
+
+    @pytest.mark.parametrize(
+        ("resource", "environment", "title", "locs"),
+        [
+            pytest.param(
+                "pipeline-values",
+                None,
+                "StreamsApp",
+                [("values", "kafka", "inputTopics"), ("values", "kafka", "errorTopic")],
+                id="pipeline",
+            ),
+            pytest.param(
+                "pipeline-snake-case",
+                None,
+                "StreamsApp",
+                [("values", "kafka", "error_topic")],
+                id="snake-case",
+            ),
+            pytest.param(
+                "pipeline-helm-release-name",
+                None,
+                "StreamsApp",
+                [("helm_release_name",)],
+                id="computed-field",
+            ),
+            pytest.param(
+                "pipeline-environment",
+                "development",
+                "StreamsApp",
+                [("values", "kafka", "outputTopic")],
+                id="environment",
+            ),
+            pytest.param(
+                "defaults",
+                None,
+                "StreamsApp",
+                [("values", "kafka", "labeledOutputTopics")],
+                id="defaults",
+            ),
+            pytest.param(
+                "connector",
+                None,
+                "KafkaSinkConnector",
+                [("config", "name"), ("config", "topics.regex")],
+                id="connector",
+            ),
+        ],
+    )
+    def test_reject_derived_keys(
+        self,
+        resource: str,
+        environment: str | None,
+        title: str,
+        locs: list[tuple[str, ...]],
+    ) -> None:
+        with pytest.raises(ParsingException) as exc_info:
+            kpops.generate(
+                RESOURCE_PATH / "derived-keys" / resource / PIPELINE_YAML,
+                environment=environment,
+            )
+        cause = exc_info.value.__cause__
+        assert isinstance(cause, pydantic.ValidationError)
+        assert cause.title == title
+        assert [error["loc"] for error in cause.errors()] == locs
+        assert {error["type"] for error in cause.errors()} == {"derived_key"}
 
     def test_substitute_in_component_infinite_loop(self) -> None:
         with pytest.raises((ValueError, ParsingException)):

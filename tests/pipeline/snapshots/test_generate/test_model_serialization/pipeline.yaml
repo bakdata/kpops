@@ -2,6 +2,12 @@
   name: account-producer
   prefix: resources-pipeline-with-paths-
   enabled: true
+  to:
+    topics:
+      out:
+        type: output
+        configs: {}
+    models: {}
   namespace: test
   version: 3.6.1
   values:

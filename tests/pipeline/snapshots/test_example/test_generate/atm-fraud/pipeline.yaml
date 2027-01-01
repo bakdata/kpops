@@ -169,6 +169,14 @@
   name: postgresql-connector
   prefix: atm-fraud-
   enabled: true
+  to:
+    topics:
+      postgres-request-sink-dead-letters:
+        type: error
+        partitions_count: 1
+        replication_factor: 1
+        configs: {}
+    models: {}
   config:
     auto.create: 'true'
     connection.ds.pool.size: '5'
@@ -178,7 +186,6 @@
     connector.class: io.confluent.connect.jdbc.JdbcSinkConnector
     errors.deadletterqueue.context.headers.enable: 'true'
     errors.deadletterqueue.topic.name: postgres-request-sink-dead-letters
-    errors.deadletterqueue.topic.replication.factor: '1'
     errors.tolerance: all
     insert.mode: insert
     insert.mode.databaselevel: 'true'

@@ -1,0 +1,5 @@
+streams-bootstrap:
+  values:
+    kafka:
+      labeledOutputTopics:
+        label: output

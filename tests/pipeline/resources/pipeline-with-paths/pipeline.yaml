@@ -4,7 +4,10 @@
   values:
     kafka:
       bootstrapServers: test
-      output_topic: out
+  to:
+    topics:
+      out:
+        type: output
   repo_config:
     repository_name: masked
     url: masked

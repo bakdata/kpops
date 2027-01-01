@@ -1,0 +1,6 @@
+- type: streams-app
+  name: app
+  namespace: example-namespace
+  values:
+    image: example-image
+  helm_release_name: my-release

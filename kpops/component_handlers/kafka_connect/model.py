@@ -129,9 +129,9 @@ class KafkaSinkConnectorConfig(KafkaConnectorConfig):
     :param errors_deadletterqueue_context_headers_enable: If true, add headers containing error context to the messages written to the dead letter queue.
     """
 
-    topics: list[KafkaTopicStr] = []
-    topics_regex: str | None = None
-    errors_deadletterqueue_topic_name: KafkaTopicStr | None = None
+    topics: SkipJsonSchema[list[KafkaTopicStr]] = []
+    topics_regex: SkipJsonSchema[str | None] = None
+    errors_deadletterqueue_topic_name: SkipJsonSchema[KafkaTopicStr | None] = None
     errors_deadletterqueue_topic_replication_factor: (
         ConnectorConfigValue[ReplicationFactor] | None
     ) = None

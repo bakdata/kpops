@@ -247,3 +247,29 @@ def test_capabilities_are_not_component_types() -> None:
     assert len(registered) == 12
     for component in (*registered, *EXPECTED_CLEANER_PARENTS):
         assert not capabilities & set(component.parents)
+
+
+def _schema_properties(
+    schema: dict[str, Any], defs: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
+    if ref := schema.get("$ref"):
+        return _schema_properties(defs[ref.split("/")[-1]], defs)
+    properties = dict(schema.get("properties", {}))
+    for combinator in ("anyOf", "allOf", "oneOf"):
+        for sub_schema in schema.get(combinator, []):
+            properties |= _schema_properties(sub_schema, defs)
+    return properties
+
+
+@pytest.mark.parametrize(
+    "component", list(registry.components), ids=lambda component: component.type
+)
+def test_derived_keys_are_not_in_schema(component: type[PipelineComponent]) -> None:
+    schema = component.model_json_schema(by_alias=True)
+    defs = schema.get("$defs", {})
+    for *parents, key in component.derived_keys():
+        node: dict[str, Any] | None = schema
+        for parent in parents:
+            node = _schema_properties(node, defs).get(parent) if node else None
+        if node:
+            assert key not in _schema_properties(node, defs), (*parents, key)

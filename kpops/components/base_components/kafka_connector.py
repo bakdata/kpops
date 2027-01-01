@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import Annotated, Any, override
+from typing import Annotated, Any, LiteralString, override
 
 import structlog
 from pydantic import ValidationInfo, field_validator
@@ -13,9 +13,15 @@ from kpops.component_handlers.kafka_connect.model import (
     KafkaSinkConnectorConfig,
     KafkaSourceConnectorConfig,
 )
-from kpops.components.base_components.kafka_app import ConsumesTopics, ProducesTopics
+from kpops.components.base_components.kafka_app import (
+    DERIVED_FROM_TOPIC_SECTIONS,
+    ConsumesTopics,
+    ProducesTopics,
+)
+from kpops.components.base_components.pipeline_component import DERIVED_FROM_NAME
 from kpops.components.base_components.section import Section
 from kpops.components.common.topic import KafkaTopic
+from kpops.utils.pydantic import to_dot
 
 log = structlog.get_logger("KafkaConnector")
 
@@ -34,20 +40,19 @@ class KafkaConnector[C: KafkaConnectorConfig = KafkaConnectorConfig](
 
     @field_validator("config", mode="before")
     @classmethod
-    def connector_config_should_have_component_name(
+    def set_connector_name(
         cls,
         config: KafkaConnectorConfig | dict[str, Any],
         info: ValidationInfo,
     ) -> dict[str, Any]:
         if isinstance(config, KafkaConnectorConfig):
             config = config.model_dump()
-        component_name: str = info.data["prefix"] + info.data["name"]
-        connector_name: str | None = config.get("name")
-        if connector_name is not None and connector_name != component_name:
-            msg = f"Connector name '{connector_name}' should be the same as component name '{component_name}'"
-            raise ValueError(msg)
-        config["name"] = component_name
-        return config
+        return {**config, "name": info.data["prefix"] + info.data["name"]}
+
+    @classmethod
+    @override
+    def derived_keys(cls) -> dict[tuple[str, ...], LiteralString]:
+        return {**super().derived_keys(), ("config", "name"): DERIVED_FROM_NAME}
 
     @override
     async def deploy(self, dry_run: bool) -> None:
@@ -89,6 +94,22 @@ class KafkaSourceConnector(KafkaConnector[KafkaSourceConnectorConfig]):
 
 class KafkaSinkConnector(ConsumesTopics, KafkaConnector[KafkaSinkConnectorConfig]):
     """Kafka sink connector model."""
+
+    @classmethod
+    @override
+    def derived_keys(cls) -> dict[tuple[str, ...], LiteralString]:
+        return {
+            **super().derived_keys(),
+            **{
+                ("config", key): DERIVED_FROM_TOPIC_SECTIONS
+                for field in (
+                    "topics",
+                    "topics_regex",
+                    "errors_deadletterqueue_topic_name",
+                )
+                for key in (field, to_dot(field))
+            },
+        }
 
     @property
     @override

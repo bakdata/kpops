@@ -6,28 +6,29 @@ from typing import Any, ClassVar, overload, override
 
 
 def update_nested_pair[V: object](
-    original_dict: dict[str, V], other_dict: Mapping[str, V]
+    original_dict: Mapping[str, V], other_dict: Mapping[str, V]
 ) -> dict[str, V]:
-    """Nested update for 2 dictionaries.
+    """Nested merge of 2 dictionaries without modifying them.
 
-    Adds all new fields in ``other_dict`` to ``original_dict``.
+    Adds all new fields in ``other_dict`` to a copy of ``original_dict``.
     Does not update existing fields.
     To "update" a dict with new values in existing fields:
     ``original_dict={dict_with_new_values_and_fields}``
     ``other_dict={dict_to_be_updated}``
 
-    :param original_dict: Dictionary to be updated
+    :param original_dict: Dictionary with the highest priority
     :param other_dict: Mapping that contains new key-value pairs
-    :return: Updated dictionary
+    :return: Merged dictionary
     """
+    merged = dict(original_dict)
     for key, value in other_dict.items():
         if isinstance(value, Mapping):
-            nested_val = original_dict.get(key, {})
+            nested_val = merged.get(key, {})
             if isinstance(nested_val, dict):
-                original_dict[key] = update_nested_pair(nested_val, value)  # ty: ignore[invalid-assignment]
-        elif key not in original_dict:
-            original_dict[key] = value
-    return original_dict
+                merged[key] = update_nested_pair(nested_val, value)  # ty: ignore[invalid-assignment]
+        elif key not in merged:
+            merged[key] = value
+    return merged
 
 
 def update_nested[V: object](*argv: dict[str, V]) -> dict[str, V]:
@@ -48,6 +49,20 @@ def update_nested[V: object](*argv: dict[str, V]) -> dict[str, V]:
     if len(argv) == 2:
         return update_nested_pair(*argv)
     return update_nested(update_nested_pair(argv[0], argv[1]), *argv[2:])
+
+
+def has_path(value: object, path: tuple[str, ...]) -> bool:
+    """Check whether nested mappings contain a key path.
+
+    :param value: Nested mappings
+    :param path: Keys from the outermost to the innermost mapping
+    :returns: Whether every key of the path exists
+    """
+    for key in path:
+        if not isinstance(value, Mapping) or key not in value:
+            return False
+        value = value[key]
+    return True
 
 
 @overload
