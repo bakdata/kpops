@@ -25,7 +25,7 @@ from kpops.components.base_components.models.from_section import (
 from kpops.components.base_components.models.to_section import (
     ToSection,
 )
-from kpops.components.common.topic import OutputTopicTypes, TopicConfig
+from kpops.components.common.topic import KafkaTopic, OutputTopicTypes, TopicConfig
 from tests.components.test_kafka_connector import (
     CONNECTOR_FULL_NAME,
     CONNECTOR_NAME,
@@ -451,3 +451,35 @@ class TestKafkaSourceConnector(TestKafkaConnector):
                 config=connector_config,
                 to=ToSection(topics={TopicName("output-topic"): topic_config}),
             )
+
+    def test_outputs_returns_non_error_topics_from_to_section(
+        self, connector_config: KafkaConnectorConfig
+    ) -> None:
+        connector = KafkaSourceConnector(
+            name=CONNECTOR_NAME,
+            config=connector_config,
+            to=ToSection(
+                topics={
+                    TopicName("source-output"): TopicConfig(
+                        type=OutputTopicTypes.OUTPUT
+                    ),
+                    TopicName("extra-output"): TopicConfig(label="extra"),
+                    TopicName("error-topic"): TopicConfig(
+                        type=OutputTopicTypes.ERROR
+                    ),
+                }
+            ),
+        )
+        assert list(connector.outputs) == [
+            KafkaTopic(name="source-output"),
+            KafkaTopic(name="extra-output"),
+        ]
+
+    def test_outputs_empty_without_to_section(
+        self, connector_config: KafkaConnectorConfig
+    ) -> None:
+        connector = KafkaSourceConnector(
+            name=CONNECTOR_NAME,
+            config=connector_config,
+        )
+        assert list(connector.outputs) == []
