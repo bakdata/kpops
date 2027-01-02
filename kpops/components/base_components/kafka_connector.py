@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC
+from collections.abc import Iterator
 from typing import Annotated, Any, override
 
 import structlog
@@ -15,7 +16,7 @@ from kpops.component_handlers.kafka_connect.model import (
 )
 from kpops.components.base_components.kafka_app import ConsumesTopics, ProducesTopics
 from kpops.components.base_components.section import Section
-from kpops.components.common.topic import KafkaTopic
+from kpops.components.common.topic import KafkaTopic, OutputTopicTypes
 
 log = structlog.get_logger("KafkaConnector")
 
@@ -87,6 +88,14 @@ class KafkaConnector[C: KafkaConnectorConfig = KafkaConnectorConfig](
 
 class KafkaSourceConnector(KafkaConnector[KafkaSourceConnectorConfig]):
     """Kafka source connector model."""
+
+    @property
+    @override
+    def outputs(self) -> Iterator[KafkaTopic]:
+        if self.to:
+            for topic_name, topic_config in self.to.topics.items():
+                if topic_config.type != OutputTopicTypes.ERROR:
+                    yield KafkaTopic(name=topic_name)
 
 
 class KafkaSinkConnector(ConsumesTopics, KafkaConnector[KafkaSinkConnectorConfig]):
